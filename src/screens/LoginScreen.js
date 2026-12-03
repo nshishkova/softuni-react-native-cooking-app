@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
+import useAuth from "../contexts/auth-context/useAuth";
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
 import AuthButton from "../components/auth/AuthButton";
@@ -8,8 +9,23 @@ import SocialAuthButton from "../components/auth/SocialAuthButton";
 import colors from "../theme/colors";
 
 export default function LoginScreen({ navigation }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { login } = useAuth();
+    
+    const [values, setValues] = useState({
+      email: "",
+      password: "",
+    });
+  
+    const changeHandler = (name, value) => {
+      setValues((state) => ({
+        ...state,
+        [name]: value,
+      }));
+    };
+  
+    const submitHandler = () => {
+      login(values.email, values.password);
+    };
 
   return (
     <AuthLayout
@@ -24,12 +40,12 @@ export default function LoginScreen({ navigation }) {
         </View>
       }
     >
-      <AuthInput label="Email address" placeholder="you@example.com" icon="mail-outline" value={email} onChangeText={setEmail} keyboardType="email-address" />
-      <AuthInput label="Password" placeholder="Enter your password" icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry />
+      <AuthInput label="Email address" placeholder="you@example.com" icon="mail-outline" value={values.email} onChangeText={(text) => changeHandler("email", text)} keyboardType="email-address" />
+      <AuthInput label="Password" placeholder="Enter your password" icon="lock-closed-outline" value={values.password} onChangeText={(text) => changeHandler("password", text)} secureTextEntry />
       <Pressable style={styles.forgot} onPress={() => {}}>
         <Text style={styles.link}>Forgot password?</Text>
       </Pressable>
-      <AuthButton title="Sign in" onPress={() => {}} />
+      <AuthButton title="Sign in" onPress={submitHandler} />
       <AuthDivider />
       <SocialAuthButton onPress={() => {}} />
     </AuthLayout>
