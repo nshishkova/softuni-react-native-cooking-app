@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import colors from '../theme/colors';
 
 export default function RecipeDetailsScreen() {
   return (
