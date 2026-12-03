@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import useAuth from "../contexts/auth-context/useAuth";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import AuthLayout from "../components/auth/AuthLayout";
 import AuthInput from "../components/auth/AuthInput";
@@ -8,9 +9,25 @@ import SocialAuthButton from "../components/auth/SocialAuthButton";
 import colors from "../theme/colors";
 
 export default function RegisterScreen({ navigation }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { register } = useAuth();
+  
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const changeHandler = (name, value) => {
+    setValues((state) => ({
+      ...state,
+      [name]: value,
+    }));
+  };
+
+  const submitHandler = async () => {
+    await register(values.email, values.password, values.name);
+  };
 
   return (
     <AuthLayout
@@ -25,11 +42,42 @@ export default function RegisterScreen({ navigation }) {
         </View>
       }
     >
-      <AuthInput label="Your name" placeholder="Alex Morgan" icon="person-outline" value={name} onChangeText={setName} autoCapitalize="words" />
-      <AuthInput label="Email address" placeholder="you@example.com" icon="mail-outline" value={email} onChangeText={setEmail} keyboardType="email-address" />
-      <AuthInput label="Password" placeholder="Create a password" icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry />
-      <Text style={styles.hint}>Use at least 8 characters for a stronger password.</Text>
-      <AuthButton title="Create account" onPress={() => {}} />
+      <AuthInput
+        label="Your name"
+        placeholder="Alex Morgan"
+        icon="person-outline"
+        value={values.name}
+        onChangeText={(text) => changeHandler("name", text)}
+        autoCapitalize="words"
+      />
+      <AuthInput
+        label="Email address"
+        placeholder="you@example.com"
+        icon="mail-outline"
+        value={values.email}
+        onChangeText={(text) => changeHandler("email", text)}
+        keyboardType="email-address"
+      />
+      <AuthInput
+        label="Password"
+        placeholder="Create a password"
+        icon="lock-closed-outline"
+        value={values.password}
+        onChangeText={(text) => changeHandler("password", text)}
+        secureTextEntry
+      />
+      <AuthInput
+        label="Confirm Password"
+        placeholder="Confirm your password"
+        icon="lock-closed-outline"
+        value={values.confirmPassword}
+        onChangeText={(text) => changeHandler("confirmPassword", text)}
+        secureTextEntry
+      />
+      <Text style={styles.hint}>
+        Use at least 8 characters for a stronger password.
+      </Text>
+      <AuthButton title="Create account" onPress={submitHandler} />
       <AuthDivider label="or sign up with" />
       <SocialAuthButton title="Continue with Apple" onPress={() => {}} />
     </AuthLayout>
@@ -37,7 +85,12 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  hint: { color: colors.textSecondary, fontSize: 9, marginTop: -7, marginBottom: 12 },
+  hint: {
+    color: colors.textSecondary,
+    fontSize: 9,
+    marginTop: -7,
+    marginBottom: 12,
+  },
   footerRow: { flexDirection: "row", justifyContent: "center" },
   footerText: { color: colors.textSecondary, fontSize: 11 },
   link: { color: colors.coralDark, fontSize: 11, fontWeight: "900" },
