@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
 import CategoryCard from '../components/CategoryCard';
@@ -18,15 +19,16 @@ export default function DiscoverScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <ScreenHeader title="Discover" subtitle="FIND YOUR NEXT FAVORITE" rightText="♡" />
       <Text style={styles.heading}>What are you craving?</Text>
-      <TextInput placeholder="⌕  Search recipes, ingredients..." placeholderTextColor={colors.textSecondary} style={styles.search} />
+      <View style={styles.searchBox}><Ionicons name="search-outline" size={18} color={colors.textSecondary} /><TextInput placeholder="Search recipes, ingredients..." placeholderTextColor={colors.textSecondary} style={styles.search} /></View>
       <SectionHeader title="Browse categories" />
       <View style={styles.categories}>
-        <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" compact />
-        <CategoryCard icon="🥗" label="Lunch" tint={colors.greenSoft} compact />
-        <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} compact />
-        <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} compact />
+        <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" />
+        <CategoryCard icon="🥗" label="Lunch" tint={colors.greenSoft} />
+        <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} />
+        <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} />
       </View>
-      <View style={styles.section}><SectionHeader title="Recipes for you" action="Filter ☷" />
+      <View style={styles.section}>
+        <SectionHeader title="Recipes for you" action="Filter" />
         {items.map((item) => <RecipeCard key={item.title} {...item} horizontal />)}
       </View>
     </ScrollView>
@@ -35,9 +37,10 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, paddingTop: 18, paddingBottom: 35 },
-  heading: { color: colors.text, fontSize: 21, fontWeight: '800', marginBottom: 13 },
-  search: { height: 48, borderRadius: 24, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 17, marginBottom: 24, color: colors.text },
-  categories: { flexDirection: 'row', gap: 7, marginBottom: 25, marginTop: 2 },
+  content: { padding: 17, paddingTop: 12, paddingBottom: 30 },
+  heading: { color: colors.text, fontSize: 20, fontWeight: '900', marginBottom: 12 },
+  searchBox: { height: 45, borderRadius: 23, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 13, marginBottom: 23, flexDirection: 'row', alignItems: 'center' },
+  search: { flex: 1, paddingLeft: 8, color: colors.text, fontSize: 12 },
+  categories: { flexDirection: 'row', gap: 7, marginBottom: 24, marginTop: 2 },
   section: { marginTop: 2 },
 });

@@ -1,15 +1,16 @@
 import React from 'react';
-import { View, Text, ScrollView, Image, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
 import colors from '../theme/colors';
 
 const options = [
-  ['♡', 'My favorite recipes', '12 saved recipes'],
-  ['📖', 'My recipes', 'Your personal collection'],
-  ['🔔', 'Notifications', 'Manage your reminders'],
-  ['⚙️', 'Settings', 'Account and preferences'],
-  ['❔', 'Help & support', 'We are here to help'],
+  ['heart-outline', 'My favorite recipes', '12 saved recipes'],
+  ['book-outline', 'My recipes', 'Your personal collection'],
+  ['notifications-outline', 'Notifications', 'Manage your reminders'],
+  ['settings-outline', 'Settings', 'Account and preferences'],
+  ['help-circle-outline', 'Help & support', 'We are here to help'],
 ];
 
 export default function ProfileScreen() {
@@ -30,9 +31,9 @@ export default function ProfileScreen() {
       </View>
       <SectionHeader title="Your account" action="" />
       <View style={styles.menu}>{options.map(([icon, title, subtitle]) => <View key={title} style={styles.menuItem}>
-        <View style={styles.menuIcon}><Text style={styles.iconText}>{icon}</Text></View>
+        <View style={styles.menuIcon}><Ionicons name={icon} size={19} color={colors.coral} /></View>
         <View style={styles.menuText}><Text style={styles.menuTitle}>{title}</Text><Text style={styles.menuSub}>{subtitle}</Text></View>
-        <Text style={styles.arrow}>›</Text>
+        <Ionicons name="chevron-forward" size={17} color={colors.textSecondary} />
       </View>)}</View>
       <Text style={styles.version}>Foodie · My Food Diary · Version 1.0</Text>
     </ScrollView>
@@ -41,24 +42,22 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, paddingTop: 18, paddingBottom: 35 },
-  profileCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 23, borderWidth: 1, borderColor: colors.border, padding: 21, marginBottom: 26 },
-  avatar: { width: 82, height: 82, borderRadius: 41, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 43 },
-  name: { color: colors.text, fontSize: 19, fontWeight: '900', marginTop: 11 },
-  email: { color: colors.textSecondary, fontSize: 12, marginTop: 4 },
-  stats: { flexDirection: 'row', width: '100%', justifyContent: 'space-around', marginTop: 21, paddingTop: 17, borderTopWidth: 1, borderTopColor: '#F5E9E3' },
+  content: { padding: 17, paddingTop: 12, paddingBottom: 30 },
+  profileCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 20, marginBottom: 24 },
+  avatar: { width: 78, height: 78, borderRadius: 39, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 40 },
+  name: { color: colors.text, fontSize: 18, fontWeight: '900', marginTop: 10 },
+  email: { color: colors.textSecondary, fontSize: 11, marginTop: 4 },
+  stats: { flexDirection: 'row', width: '100%', justifyContent: 'space-around', marginTop: 19, paddingTop: 15, borderTopWidth: 1, borderTopColor: '#F5E9E3' },
   stat: { alignItems: 'center' },
-  statNumber: { color: colors.coral, fontSize: 19, fontWeight: '900' },
-  statLabel: { color: colors.textSecondary, fontSize: 10, marginTop: 4 },
+  statNumber: { color: colors.coral, fontSize: 18, fontWeight: '900' },
+  statLabel: { color: colors.textSecondary, fontSize: 9, marginTop: 4 },
   statDivider: { width: 1, backgroundColor: colors.border },
-  menu: { backgroundColor: colors.surface, borderRadius: 20, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 13, marginTop: 4 },
-  menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 67, borderBottomWidth: 1, borderBottomColor: '#F6EAE4' },
-  menuIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
-  iconText: { color: colors.coral, fontSize: 18 },
-  menuText: { flex: 1, marginLeft: 12 },
-  menuTitle: { color: colors.text, fontSize: 13, fontWeight: '800' },
-  menuSub: { color: colors.textSecondary, fontSize: 10, marginTop: 4 },
-  arrow: { color: colors.textSecondary, fontSize: 23, paddingHorizontal: 5 },
-  version: { color: '#B5A39B', fontSize: 10, textAlign: 'center', marginTop: 23 },
+  menu: { backgroundColor: colors.surface, borderRadius: 19, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 12, marginTop: 4 },
+  menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 63, borderBottomWidth: 1, borderBottomColor: '#F6EAE4' },
+  menuIcon: { width: 37, height: 37, borderRadius: 12, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
+  menuText: { flex: 1, marginLeft: 11 },
+  menuTitle: { color: colors.text, fontSize: 12, fontWeight: '800' },
+  menuSub: { color: colors.textSecondary, fontSize: 9, marginTop: 4 },
+  version: { color: '#B5A39B', fontSize: 9, textAlign: 'center', marginTop: 21 },
 });

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, ScrollView, TextInput, Image, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TextInput, Image, StyleSheet, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
 import CategoryCard from '../components/CategoryCard';
@@ -15,32 +16,50 @@ const recipes = [
 export default function HomeScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <ScreenHeader subtitle="MY FOOD DIARY" />
-      <Text style={styles.greeting}>Good morning! 👋</Text>
+      <ScreenHeader />
+      <Text style={styles.greeting}>Good morning! ☀️</Text>
       <Text style={styles.prompt}>What would you like to cook today?</Text>
+
       <View style={styles.searchRow}>
-        <TextInput placeholder="⌕  Search for recipes..." placeholderTextColor={colors.textSecondary} style={styles.search} />
-        <View style={styles.filter}><Text style={styles.filterText}>☷</Text></View>
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={19} color={colors.textSecondary} />
+          <TextInput placeholder="Search for recipes..." placeholderTextColor={colors.textSecondary} style={styles.search} />
+        </View>
+        <Pressable style={styles.filter}><Ionicons name="options-outline" size={21} color={colors.coralDark} /></Pressable>
       </View>
+
       <View style={styles.hero}>
         <View style={styles.heroText}>
           <Text style={styles.eyebrow}>A LITTLE DAILY INSPIRATION</Text>
           <Text style={styles.heroTitle}>Make every meal a happy moment.</Text>
-          <Text style={styles.heroSubtitle}>Discover new recipes and cook with joy!</Text>
+          <Text style={styles.heroSubtitle}>Fresh ideas for your table.</Text>
         </View>
         <Image source={{ uri: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=700' }} style={styles.heroImage} />
       </View>
-      <View style={styles.section}><SectionHeader title="Categories" /><View style={styles.categories}>
-        <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" />
-        <CategoryCard icon="🥗" label="Lunch" tint={colors.greenSoft} />
-        <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} />
-        <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} />
-      </View></View>
-      <View style={styles.section}><SectionHeader title="Popular Recipes" /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
-        {recipes.map((recipe) => <RecipeCard key={recipe.title} {...recipe} />)}
-      </ScrollView></View>
-      <View style={styles.section}><SectionHeader title="Your food diary" action="Today" />
-        <View style={styles.diary}><Text style={styles.diaryTitle}>A lovely start to your day 🌿</Text><Text style={styles.diaryText}>Add your meals and keep track of your daily food journey.</Text></View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Categories" />
+        <View style={styles.categories}>
+          <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" />
+          <CategoryCard icon="🥗" label="Lunch" tint={colors.greenSoft} />
+          <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} />
+          <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Popular Recipes" />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recipeList}>
+          {recipes.map((recipe) => <RecipeCard key={recipe.title} {...recipe} />)}
+        </ScrollView>
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Your food diary" action="Today" />
+        <View style={styles.diary}>
+          <Text style={styles.diaryTitle}>A lovely start to your day 🌿</Text>
+          <Text style={styles.diaryText}>Add your meals and keep track of your daily food journey.</Text>
+        </View>
       </View>
     </ScrollView>
   );
@@ -48,22 +67,23 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, paddingTop: 18, paddingBottom: 35 },
-  greeting: { color: colors.text, fontSize: 25, fontWeight: '800', marginTop: 3 },
-  prompt: { color: colors.textSecondary, fontSize: 14, marginTop: 5, marginBottom: 17 },
-  searchRow: { flexDirection: 'row', gap: 10, marginBottom: 19 },
-  search: { flex: 1, height: 48, borderRadius: 25, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 17, color: colors.text },
-  filter: { width: 49, height: 48, borderRadius: 17, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
-  filterText: { color: colors.coralDark, fontSize: 25 },
-  hero: { minHeight: 174, borderRadius: 24, backgroundColor: colors.peach, overflow: 'hidden', flexDirection: 'row', marginBottom: 25 },
-  heroText: { flex: 1, padding: 17, justifyContent: 'center', zIndex: 1 },
-  eyebrow: { color: colors.coralDark, fontSize: 8, fontWeight: '900', letterSpacing: 1, marginBottom: 8 },
-  heroTitle: { color: colors.text, fontSize: 20, lineHeight: 24, fontWeight: '900', maxWidth: 190 },
-  heroSubtitle: { color: '#76564A', fontSize: 11, lineHeight: 16, marginTop: 8, maxWidth: 165 },
-  heroImage: { width: '46%', height: '100%', position: 'absolute', right: 0, bottom: 0 },
-  section: { marginBottom: 25 },
-  categories: { flexDirection: 'row', gap: 8 },
-  diary: { padding: 17, borderRadius: 19, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  diaryTitle: { color: colors.text, fontWeight: '800', fontSize: 14 },
-  diaryText: { color: colors.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 6 },
+  content: { paddingHorizontal: 17, paddingTop: 12, paddingBottom: 25 },
+  greeting: { color: colors.text, fontSize: 23, fontWeight: '900', marginTop: 0 },
+  prompt: { color: colors.textSecondary, fontSize: 13, marginTop: 4, marginBottom: 14 },
+  searchRow: { flexDirection: 'row', gap: 9, marginBottom: 16 },
+  searchBox: { flex: 1, height: 44, borderRadius: 23, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center' },
+  search: { flex: 1, paddingLeft: 8, color: colors.text, fontSize: 12 },
+  filter: { width: 45, height: 44, borderRadius: 16, backgroundColor: colors.peachLight, alignItems: 'center', justifyContent: 'center' },
+  hero: { height: 145, borderRadius: 22, backgroundColor: colors.peach, overflow: 'hidden', flexDirection: 'row', marginBottom: 22 },
+  heroText: { width: '57%', paddingLeft: 15, paddingVertical: 15, justifyContent: 'center', zIndex: 1 },
+  eyebrow: { color: colors.coralDark, fontSize: 7, fontWeight: '900', letterSpacing: 0.8, marginBottom: 7 },
+  heroTitle: { color: colors.text, fontSize: 17, lineHeight: 20, fontWeight: '900' },
+  heroSubtitle: { color: '#76564A', fontSize: 10, lineHeight: 14, marginTop: 6 },
+  heroImage: { width: '47%', height: '100%', resizeMode: 'cover' },
+  section: { marginBottom: 21 },
+  categories: { flexDirection: 'row', gap: 7 },
+  recipeList: { gap: 10, paddingRight: 3 },
+  diary: { padding: 15, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  diaryTitle: { color: colors.text, fontWeight: '800', fontSize: 13 },
+  diaryText: { color: colors.textSecondary, fontSize: 11, lineHeight: 17, marginTop: 5 },
 });

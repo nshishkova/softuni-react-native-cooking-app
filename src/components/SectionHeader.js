@@ -12,7 +12,7 @@ export default function SectionHeader({ title, action = 'See all' }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 },
-  title: { color: colors.text, fontSize: 19, fontWeight: '800' },
-  action: { color: colors.coral, fontSize: 13, fontWeight: '700' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  title: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  action: { color: colors.coral, fontSize: 12, fontWeight: '800' },
 });

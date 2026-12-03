@@ -13,7 +13,6 @@ const colors = {
   greenSoft: '#EAF2E6',
   lavenderSoft: '#F1EAF5',
   pinkSoft: '#FCE9E6',
-  shadow: '#8C5A48',
 };
 
 export default colors;
