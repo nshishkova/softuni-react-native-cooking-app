@@ -9,13 +9,14 @@ import HomeNavigator from "./HomeNavigator";
 // import ShoppingListScreen from "../screens/ShoppingListScreen";
 // import ProfileScreen from "../screens/ProfileScreen";
 
+const Stack = createStackNavigator();
+
 export default function RootNavigator() {
-  const Stack = createStackNavigator();
   const { isAuthenticated } = useAuth();
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {!isAuthenticated ? (
+      {isAuthenticated ? (
         <Stack.Screen name="Home" component={HomeNavigator} />
       ) : (
         <Stack.Screen name="Auth" component={AuthNavigator} />
