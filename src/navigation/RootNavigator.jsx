@@ -1,22 +1,27 @@
 import { createStackNavigator } from "@react-navigation/stack";
-import Icon from "react-native-vector-icons/MaterialIcons";
+//import Icon from "react-native-vector-icons/MaterialIcons";
 import AuthNavigator from "./AuthNavigator";
+import useAuth from "../contexts/auth-context/useAuth";
+import HomeNavigator from "./HomeNavigator";
 
-import HomeScreen from "../screens/HomeScreen";
-import DiscoverScreen from "../screens/DiscoverScreen";
-import MealPlannerScreen from "../screens/MealPlannerScreen";
-import ShoppingListScreen from "../screens/ShoppingListScreen";
-import ProfileScreen from "../screens/ProfileScreen";
+// import DiscoverScreen from "../screens/DiscoverScreen";
+// import MealPlannerScreen from "../screens/MealPlannerScreen";
+// import ShoppingListScreen from "../screens/ShoppingListScreen";
+// import ProfileScreen from "../screens/ProfileScreen";
 
 export default function RootNavigator() {
-  //const Tabs = createNativeBottomTabNavigator();
   const Stack = createStackNavigator();
+  const { isAuthenticated } = useAuth();
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Auth" component={AuthNavigator} />
+      {!isAuthenticated ? (
+        <Stack.Screen name="Home" component={HomeNavigator} />
+      ) : (
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+      )}
 
-      <Stack.Screen
+      {/* <Stack.Screen
         name="Home"
         component={HomeScreen}
         options={{
@@ -61,7 +66,7 @@ export default function RootNavigator() {
             <Icon name="person" color={color} size={size} />
           ),
         }}
-      />
+      />*/}
     </Stack.Navigator>
   );
 }
