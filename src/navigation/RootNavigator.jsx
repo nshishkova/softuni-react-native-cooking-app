@@ -1,6 +1,6 @@
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-//import { createNativeBottomTabNavigator } from "@react-navigation/bottom-tabs/unstable";
+import { createStackNavigator } from "@react-navigation/stack";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import AuthNavigator from "./AuthNavigator";
 
 import HomeScreen from "../screens/HomeScreen";
 import DiscoverScreen from "../screens/DiscoverScreen";
@@ -10,11 +10,13 @@ import ProfileScreen from "../screens/ProfileScreen";
 
 export default function RootNavigator() {
   //const Tabs = createNativeBottomTabNavigator();
-  const Tabs = createBottomTabNavigator();
+  const Stack = createStackNavigator();
 
   return (
-    <Tabs.Navigator>
-      <Tabs.Screen
+    <Stack.Navigator>
+      <Stack.Screen name="Auth" component={AuthNavigator} />
+
+      <Stack.Screen
         name="Home"
         component={HomeScreen}
         options={{
@@ -24,26 +26,42 @@ export default function RootNavigator() {
           ),
         }}
       />
-      <Tabs.Screen name="Discover" component={DiscoverScreen} options={{
-        tabBarIcon: ({ color, size }) => (
-          <Icon name="search" color={color} size={size} />
-        ),
-      }} />
-      <Tabs.Screen name="MealPlanner" component={MealPlannerScreen} options={{
-        tabBarIcon: ({ color, size }) => (
-          <Icon name="calendar-today" color={color} size={size} />
-        ),
-      }} />
-      <Tabs.Screen name="ShoppingList" component={ShoppingListScreen} options={{
-        tabBarIcon: ({ color, size }) => (
-          <Icon name="shopping-cart" color={color} size={size} />
-        ),
-      }} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} options={{
-        tabBarIcon: ({ color, size }) => (
-          <Icon name="person" color={color} size={size} />
-        ),
-      }} />
-    </Tabs.Navigator>
+      <Stack.Screen
+        name="Discover"
+        component={DiscoverScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="search" color={color} size={size} />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name="MealPlanner"
+        component={MealPlannerScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="calendar-today" color={color} size={size} />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name="ShoppingList"
+        component={ShoppingListScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="shopping-cart" color={color} size={size} />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="person" color={color} size={size} />
+          ),
+        }}
+      />
+    </Stack.Navigator>
   );
 }
