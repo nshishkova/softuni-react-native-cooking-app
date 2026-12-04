@@ -13,7 +13,7 @@ import useAuth from "../contexts/auth-context/useAuth";
 import colors from "../theme/colors";
 
 export default function ProfileScreen({ navigation }) {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const menuItems = [
     {
@@ -27,11 +27,11 @@ export default function ProfileScreen({ navigation }) {
       title: "Favorites",
       subtitle: "Your saved recipes",
     },
-    {
-      icon: "settings-outline",
-      title: "Settings",
-      subtitle: "Account and preferences",
-    },
+    // {
+    //   icon: "settings-outline",
+    //   title: "Settings",
+    //   subtitle: "Account and preferences",
+    // },
   ];
 
   const handleLogout = () => {
@@ -58,23 +58,23 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.avatarText}>👩🏻‍🍳</Text>
         </View>
 
-        <Text style={styles.name}>Alex Morgan</Text>
-        <Text style={styles.email}>alex.morgan@email.com</Text>
+        <Text style={styles.name}>{user?.name}</Text>
+        <Text style={styles.email}>{user?.email}</Text>
       </View>
 
       <View style={styles.stats}>
         <View style={styles.stat}>
-          <Text style={styles.number}>12</Text>
+          <Text style={styles.number}>{user?.recipesCount || 0}</Text>
           <Text style={styles.label}>Recipes</Text>
         </View>
 
         <View style={styles.stat}>
-          <Text style={styles.number}>8</Text>
+          <Text style={styles.number}>{user?.favoritesCount || 0}</Text>
           <Text style={styles.label}>Favorites</Text>
         </View>
 
         <View style={styles.stat}>
-          <Text style={styles.number}>5</Text>
+          <Text style={styles.number}>{user?.mealPlansCount || 0}</Text>
           <Text style={styles.label}>Meal plans</Text>
         </View>
       </View>

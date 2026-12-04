@@ -14,7 +14,6 @@ import colors from "../theme/colors";
 const parseList = (value) => {
   if (!value) return [];
 
-  // Ако стойността е JSON string, опитваме да я преобразуваме
   if (typeof value === "string") {
     try {
       const parsed = JSON.parse(value);
@@ -23,7 +22,6 @@ const parseList = (value) => {
         return parsed.flat(Infinity);
       }
     } catch {
-      // Ако не е JSON, разделяме по нов ред
     }
 
     return value.split("\n").filter(Boolean);
@@ -38,7 +36,6 @@ const cleanStep = (step) => {
       ? step
       : step.description || step.text || step.step || "";
 
-  // Премахва вече съществуваща номерация: 1. или 01.
   return String(text)
     .replace(/^\s*\d+[\.\):\-]\s*/, "")
     .trim();
@@ -190,9 +187,14 @@ export default function RecipeDetailsScreen({ route, navigation }) {
           </View>
         ))}
 
-        <View style={styles.addButton}>
-          <Text style={styles.addButtonText}>＋ Add to meal plan</Text>
-        </View>
+<Pressable
+  style={styles.addButton}
+  onPress={() => {
+    // Meal Planner
+  }}
+>
+  <Text style={styles.addButtonText}>＋ Add to meal plan</Text>
+</Pressable>
       </View>
     </ScrollView>
   );
@@ -206,6 +208,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  coverImage: {
+  width: "100%",
+  height: "100%",
+},
   backButton: {
     position: "absolute",
     top: 48,
@@ -310,16 +316,23 @@ const styles = StyleSheet.create({
     marginRight: 14,
   },
   stepText: { color: colors.muted, fontSize: 13, lineHeight: 19, flex: 1 },
-  addButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 16,
-    padding: 16,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  addButtonText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" },
-  coverImage: {
-    width: "100%",
-    height: "100%",
-  },
+addButton: {
+  backgroundColor: "#C96F55",
+  borderRadius: 16,
+  paddingVertical: 18,
+  paddingHorizontal: 20,
+  alignItems: "center",
+  justifyContent: "center",
+  marginTop: 24,
+  marginBottom: 30,
+  minHeight: 58,
+  width: "100%",
+},
+
+addButtonText: {
+  color: "#FFFFFF",
+  fontSize: 16,
+  fontWeight: "900",
+  letterSpacing: 0.3,
+},
 });
