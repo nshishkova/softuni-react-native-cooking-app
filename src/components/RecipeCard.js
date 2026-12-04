@@ -1,20 +1,40 @@
-import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import colors from '../theme/colors';
+import React from "react";
+import { View, Text, Image, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import colors from "../theme/colors";
 
-export default function RecipeCard({ title, image, time = '20 min', rating = '4.8', category, horizontal = false }) {
+export default function RecipeCard({
+  title,
+  image,
+  time = "20 min",
+  rating = "4.8",
+  category,
+  horizontal = false,
+}) {
   return (
     <View style={[styles.card, horizontal && styles.horizontal]}>
       <View style={styles.imageWrap}>
-        <Image source={{ uri: image }} style={[styles.image, horizontal && styles.horizontalImage]} />
-        {!horizontal && <View style={styles.favorite}><Ionicons name="heart-outline" size={17} color={colors.text} /></View>}
+        <Image
+          source={{ uri: image }}
+          style={[styles.image, horizontal && styles.horizontalImage]}
+        />
+        {!horizontal && (
+          <View style={styles.favorite}>
+            <Ionicons name="heart-outline" size={17} color={colors.text} />
+          </View>
+        )}
       </View>
       <View style={styles.info}>
-        {category ? <Text style={styles.category}>{category.toUpperCase()}</Text> : null}
-        <Text numberOfLines={1} style={styles.title}>{title}</Text>
+        {category ? (
+          <Text style={styles.category}>{category.toUpperCase()}</Text>
+        ) : null}
+        <Text numberOfLines={1} style={styles.title}>
+          {title}
+        </Text>
         <View style={styles.meta}>
-          <Text style={styles.metaText}><Ionicons name="time-outline" size={12} /> {time}</Text>
+          <Text style={styles.metaText}>
+            <Ionicons name="time-outline" size={12} /> {time}
+          </Text>
           <Text style={styles.rating}>★ {rating}</Text>
         </View>
       </View>
@@ -23,16 +43,59 @@ export default function RecipeCard({ title, image, time = '20 min', rating = '4.
 }
 
 const styles = StyleSheet.create({
-  card: { width: 174, backgroundColor: colors.surface, borderRadius: 19, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  imageWrap: { position: 'relative' },
-  image: { width: '100%', height: 112, backgroundColor: colors.surfaceSoft },
-  favorite: { position: 'absolute', top: 8, right: 8, width: 29, height: 29, borderRadius: 15, backgroundColor: '#FFFFFFE8', alignItems: 'center', justifyContent: 'center' },
-  horizontal: { width: '100%', flexDirection: 'row', alignItems: 'center', padding: 8, marginBottom: 10 },
+  card: {
+    width: 174,
+    backgroundColor: colors.surface,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
+  },
+  imageWrap: { position: "relative" },
+  image: { width: "100%", height: 112, backgroundColor: colors.surfaceSoft },
+  favorite: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 29,
+    height: 29,
+    borderRadius: 15,
+    backgroundColor: "#FFFFFFE8",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  horizontal: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 8,
+    marginBottom: 10,
+  },
   horizontalImage: { width: 102, height: 94, borderRadius: 13 },
   info: { padding: 9, flex: 1 },
-  category: { color: colors.coral, fontSize: 8, fontWeight: '800', letterSpacing: 0.7, marginBottom: 4 },
-  title: { color: colors.text, fontSize: 12, fontWeight: '800' },
-  meta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 7 },
+  category: {
+    color: colors.coral,
+    fontSize: 8,
+    fontWeight: "800",
+    letterSpacing: 0.7,
+    marginBottom: 4,
+  },
+  title: { color: colors.text, fontSize: 12, fontWeight: "800" },
+  meta: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 7,
+  },
   metaText: { color: colors.textSecondary, fontSize: 10 },
-  rating: { color: colors.text, backgroundColor: '#FFF5E3', overflow: 'hidden', borderRadius: 10, paddingHorizontal: 6, paddingVertical: 3, fontSize: 10, fontWeight: '800' },
+  rating: {
+    color: colors.text,
+    backgroundColor: "#FFF5E3",
+    overflow: "hidden",
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    fontSize: 10,
+    fontWeight: "800",
+  },
 });

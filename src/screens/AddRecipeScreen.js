@@ -1,40 +1,256 @@
-import React from 'react';
-import { View, Text, ScrollView, TextInput, StyleSheet } from 'react-native';
-import colors from '../theme/colors';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  TextInput,
+} from "react-native";
+import { useState } from "react";
+import colors from "../theme/colors";
+import { recipeApi } from "../api";
+import { getErrorMessage } from "../utils/error.utils";
 
-function Field({ label, placeholder, multiline = false }) {
+// Reusable form input
+function Field({
+  label,
+  placeholder,
+  value,
+  onChangeText,
+  multiline = false,
+  keyboardType = "default",
+}) {
   return (
     <View style={styles.fieldWrap}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.input, multiline && styles.textArea]}>
-        <Text style={styles.placeholder}>{placeholder}</Text>
-      </View>
+
+      <TextInput
+        style={[styles.input, multiline && styles.textArea]}
+        placeholder={placeholder}
+        placeholderTextColor="#B6A9A8"
+        value={value}
+        onChangeText={onChangeText}
+        multiline={multiline}
+        keyboardType={keyboardType}
+        textAlignVertical={multiline ? "top" : "center"}
+      />
     </View>
   );
 }
 
 export default function AddRecipeScreen() {
+  const [values, setValues] = useState({
+    image_url: "",
+    name: "",
+    description: "",
+    category: "",
+    prep_time: "",
+    servings: "",
+    ingredients: [],
+    instructions: "",
+  });
+
+  const [ingredientInput, setIngredientInput] = useState("");
+  const [isShared, setIsShared] = useState(true);
+
+  // Update form values
+  const handleChange = (name, value) => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      [name]: value,
+    }));
+  };
+
+  // Add ingredient
+  const handleAddIngredient = () => {
+    const ingredient = ingredientInput.trim();
+
+    if (!ingredient) return;
+
+    setValues((prevValues) => ({
+      ...prevValues,
+      ingredients: [...prevValues.ingredients, ingredient],
+    }));
+
+    setIngredientInput("");
+  };
+
+  // Remove ingredient
+  const handleRemoveIngredient = (index) => {
+    setValues((prevValues) => ({
+      ...prevValues,
+      ingredients: prevValues.ingredients.filter(
+        (_, i) => i !== index
+      ),
+    }));
+  };
+
+  // Save recipe
+  const handleSave = async () => {
+    try {
+      await recipeApi.create(values);
+      console.log("Recipe saved successfully");
+    } catch (error) {
+      console.error("Failed to save recipe:", getErrorMessage(error));
+    }
+  };
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={styles.kicker}>SHARE SOMETHING DELICIOUS</Text>
-      <Text style={styles.title}>Create a recipe <Text>🍒</Text></Text>
-      <Text style={styles.subtitle}>Every good recipe has a story. Let's add yours!</Text>
+
+      <Text style={styles.title}>
+        Create a recipe <Text>🍒</Text>
+      </Text>
+
+      <Text style={styles.subtitle}>
+        Every good recipe has a story. Let's add yours!
+      </Text>
+
       <Text style={styles.label}>Recipe photo</Text>
-      <View style={styles.upload}><Text style={styles.uploadEmoji}>📷</Text><Text style={styles.uploadTitle}>Add a beautiful photo</Text><Text style={styles.uploadHint}>Take a photo or choose from gallery</Text></View>
-      <Field label="Recipe name" placeholder="e.g. Creamy tomato pasta" />
-      <Field label="Description" placeholder="Tell us a little about your dish..." multiline />
-      <Text style={styles.label}>Category</Text>
-      <View style={styles.select}><Text style={styles.placeholder}>Choose a category</Text><Text style={styles.chevron}>⌄</Text></View>
-      <View style={styles.twoColumns}>
-        <View style={styles.half}><Field label="Prep time" placeholder="25 min" /></View>
-        <View style={styles.half}><Field label="Servings" placeholder="2 people" /></View>
+
+      <View style={styles.upload}>
+        <Text style={styles.uploadEmoji}>📷</Text>
+        <Text style={styles.uploadTitle}>Add a beautiful photo</Text>
+        <Text style={styles.uploadHint}>
+          Take a photo or choose from gallery
+        </Text>
       </View>
+
+      <Field
+        label="Image URL"
+        placeholder="e.g. https://example.com/photo.jpg"
+        value={values.image_url}
+        onChangeText={(text) => handleChange("image_url", text)}
+      />
+
+      <Field
+        label="Recipe name"
+        placeholder="e.g. Creamy tomato pasta"
+        value={values.name}
+        onChangeText={(text) => handleChange("name", text)}
+      />
+
+      <Field
+        label="Description"
+        placeholder="Tell us a little about your dish..."
+        value={values.description}
+        onChangeText={(text) => handleChange("description", text)}
+        multiline
+      />
+
+      <Text style={styles.label}>Category</Text>
+
+      <View style={styles.select}>
+        <TextInput
+          style={styles.categoryInput}
+          placeholder="Choose a category"
+          placeholderTextColor="#B6A9A8"
+          value={values.category}
+          onChangeText={(text) => handleChange("category", text)}
+        />
+        <Text style={styles.chevron}>⌄</Text>
+      </View>
+
+      <View style={styles.twoColumns}>
+        <View style={styles.half}>
+          <Field
+            label="Prep time"
+            placeholder="25 min"
+            value={values.prep_time}
+            onChangeText={(text) => handleChange("prep_time", text)}
+            keyboardType="numeric"
+          />
+        </View>
+
+        <View style={styles.half}>
+          <Field
+            label="Servings"
+            placeholder="2 people"
+            value={values.servings}
+            onChangeText={(text) => handleChange("servings", text)}
+            keyboardType="numeric"
+          />
+        </View>
+      </View>
+
       <Text style={styles.label}>Ingredients</Text>
-      <View style={styles.input}><Text style={styles.placeholder}>Add ingredients...</Text></View>
-      <View style={styles.addLine}><Text style={styles.addLineText}>＋ Add another ingredient</Text></View>
-      <Field label="Cooking instructions" placeholder="Step by step, how do we make it?" multiline />
-      <View style={styles.switchRow}><View><Text style={styles.switchTitle}>Share with community</Text><Text style={styles.switchSubtitle}>Let everyone discover your recipe</Text></View><View style={styles.switch}><View style={styles.switchKnob} /></View></View>
-      <View style={styles.saveButton}><Text style={styles.saveText}>Save recipe  ♥</Text></View>
+
+      <View style={styles.input}>
+        <TextInput
+          style={styles.ingredientInput}
+          placeholder="Add ingredients..."
+          placeholderTextColor="#B6A9A8"
+          value={ingredientInput}
+          onChangeText={setIngredientInput}
+          onSubmitEditing={handleAddIngredient}
+          returnKeyType="done"
+        />
+      </View>
+
+      <Pressable
+        style={styles.addLine}
+        onPress={handleAddIngredient}
+      >
+        <Text style={styles.addLineText}>
+          ＋ Add another ingredient
+        </Text>
+      </Pressable>
+
+      {values.ingredients.map((ingredient, index) => (
+        <View key={index} style={styles.ingredientItem}>
+          <Text style={styles.ingredientText}>
+            {ingredient}
+          </Text>
+
+          <Pressable onPress={() => handleRemoveIngredient(index)}>
+            <Text style={styles.removeIngredient}>✕</Text>
+          </Pressable>
+        </View>
+      ))}
+
+      <Field
+        label="Cooking instructions"
+        placeholder="Step by step, how do we make it?"
+        value={values.instructions}
+        onChangeText={(text) => handleChange("instructions", text)}
+        multiline
+      />
+
+      <View style={styles.switchRow}>
+        <View>
+          <Text style={styles.switchTitle}>Share with community</Text>
+          <Text style={styles.switchSubtitle}>
+            Let everyone discover your recipe
+          </Text>
+        </View>
+
+        <Pressable
+          style={[
+            styles.switch,
+            !isShared && styles.switchOff,
+          ]}
+          onPress={() => setIsShared((prev) => !prev)}
+        >
+          <View
+            style={[
+              styles.switchKnob,
+              !isShared && styles.switchKnobOff,
+            ]}
+          />
+        </Pressable>
+      </View>
+
+      <Pressable
+        style={styles.saveButton}
+        onPress={handleSave}
+      >
+        <Text style={styles.saveText}>＋ Add recipe</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -42,29 +258,187 @@ export default function AddRecipeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingTop: 58, paddingBottom: 40 },
-  kicker: { color: colors.primaryDark, fontSize: 10, fontWeight: '900', letterSpacing: 1.2 },
-  title: { color: colors.text, fontSize: 27, fontWeight: '900', marginTop: 7 },
-  subtitle: { color: colors.muted, fontSize: 13, marginTop: 6, marginBottom: 23 },
-  label: { color: colors.text, fontSize: 13, fontWeight: '800', marginBottom: 9, marginTop: 15 },
-  upload: { height: 145, borderRadius: 20, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, backgroundColor: colors.softPink, alignItems: 'center', justifyContent: 'center' },
+
+  kicker: {
+    color: colors.primaryDark,
+    fontSize: 10,
+    fontWeight: "900",
+    letterSpacing: 1.2,
+  },
+
+  title: {
+    color: colors.text,
+    fontSize: 27,
+    fontWeight: "900",
+    marginTop: 7,
+  },
+
+  subtitle: {
+    color: colors.muted,
+    fontSize: 13,
+    marginTop: 6,
+    marginBottom: 23,
+  },
+
+  label: {
+    color: colors.text,
+    fontSize: 13,
+    fontWeight: "800",
+    marginBottom: 9,
+    marginTop: 15,
+  },
+
+  upload: {
+    height: 145,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: colors.primary,
+    backgroundColor: colors.softPink,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
   uploadEmoji: { fontSize: 30, marginBottom: 7 },
-  uploadTitle: { color: colors.text, fontSize: 13, fontWeight: '800' },
+  uploadTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
   uploadHint: { color: colors.muted, fontSize: 11, marginTop: 5 },
+
   fieldWrap: { marginTop: 4 },
-  input: { minHeight: 49, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, justifyContent: 'center' },
-  textArea: { minHeight: 95, justifyContent: 'flex-start', paddingTop: 14 },
-  placeholder: { color: '#B6A9A8', fontSize: 12 },
-  select: { height: 49, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+
+  input: {
+    minHeight: 49,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    color: colors.text,
+    fontSize: 12,
+  },
+
+  textArea: {
+    minHeight: 95,
+    justifyContent: "flex-start",
+    paddingTop: 14,
+  },
+
+  select: {
+    height: 49,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  categoryInput: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 12,
+  },
+
   chevron: { color: colors.primaryDark, fontSize: 20 },
-  twoColumns: { flexDirection: 'row', gap: 12 },
+
+  twoColumns: { flexDirection: "row", gap: 12 },
   half: { flex: 1 },
-  addLine: { alignSelf: 'flex-start', paddingVertical: 12 },
-  addLineText: { color: colors.primaryDark, fontSize: 12, fontWeight: '800' },
-  switchRow: { backgroundColor: colors.softGreen, borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20 },
-  switchTitle: { color: colors.text, fontWeight: '800', fontSize: 13 },
+
+  ingredientInput: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 12,
+    paddingVertical: 0,
+  },
+
+  addLine: {
+    alignSelf: "flex-start",
+    paddingVertical: 12,
+  },
+
+  addLineText: {
+    color: colors.primaryDark,
+    fontSize: 12,
+    fontWeight: "800",
+  },
+
+  ingredientItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 12,
+    marginBottom: 7,
+  },
+
+  ingredientText: {
+    color: colors.text,
+    fontSize: 12,
+  },
+
+  removeIngredient: {
+    color: colors.primaryDark,
+    fontSize: 15,
+    paddingHorizontal: 5,
+  },
+
+  switchRow: {
+    backgroundColor: colors.softGreen,
+    borderRadius: 16,
+    padding: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 20,
+  },
+
+  switchTitle: { color: colors.text, fontWeight: "800", fontSize: 13 },
   switchSubtitle: { color: colors.muted, fontSize: 10, marginTop: 4 },
-  switch: { width: 43, height: 25, backgroundColor: colors.sage, borderRadius: 15, padding: 3, justifyContent: 'center', alignItems: 'flex-end' },
-  switchKnob: { width: 19, height: 19, borderRadius: 10, backgroundColor: '#FFFFFF' },
-  saveButton: { backgroundColor: colors.primary, borderRadius: 16, padding: 16, alignItems: 'center', marginTop: 22 },
-  saveText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+
+  switch: {
+    width: 43,
+    height: 25,
+    backgroundColor: colors.sage,
+    borderRadius: 15,
+    padding: 3,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+
+  switchOff: {
+    backgroundColor: colors.border,
+    alignItems: "flex-start",
+  },
+
+  switchKnob: {
+    width: 19,
+    height: 19,
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+  },
+
+  switchKnobOff: {
+    alignSelf: "flex-start",
+  },
+
+  saveButton: {
+    backgroundColor: "#E9826B",
+    borderRadius: 16,
+    padding: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 22,
+    marginBottom: 20,
+  },
+
+  saveText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "900",
+  },
 });
