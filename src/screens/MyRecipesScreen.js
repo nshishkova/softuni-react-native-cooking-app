@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { useState, useEffect } from "react";
 import colors from "../theme/colors";
-import RecipeCard from "../components/RecipeCard";
 import { recipeApi } from "../api";
 import SwipableRecipeCard from "../components/SwipableRecipeCard";
 
@@ -114,24 +113,21 @@ export default function MyRecipesScreen({ navigation }) {
   );
 
 
+
+
 const renderRecipe = ({ item }) => (
   <SwipableRecipeCard
-    onEdit={() =>
-      navigation.navigate("EditRecipe", { recipeId: item.id })
+    recipe={item}
+    onPress={() =>
+      navigation.navigate("RecipeDetails", {
+        recipeId: item.id,
+      })
     }
-    onDelete={() => console.log("Delete", item.id)}
-  >
-    <RecipeCard
-      recipe={item}
-      onPress={() =>
-        navigation.navigate("RecipeDetails", {
-          recipeId: item.id,
-        })
-      }
-      horizontal
-    />
-  </SwipableRecipeCard>
+    horizontal
+  />
 );
+
+
 
 
   return (

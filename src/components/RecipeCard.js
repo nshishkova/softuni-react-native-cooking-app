@@ -6,44 +6,57 @@ export default function RecipeCard({
   recipe,
   onPress,
   horizontal = false,
-  translateX,
+  style,
 }) {
 
   if (!recipe) return null;
 
-  return (
-    <Animated.View style={{transform: [{translateX: translateX ? translateX.value : 0}]}}>
-    <TouchableOpacity onPress={onPress}>
-    <View style={[styles.card, horizontal && styles.horizontal]}>
-      <View style={styles.imageWrap}>
-        <Image
-          source={{ uri: recipe.image_url }}
-          style={[styles.image, horizontal && styles.horizontalImage]}
-        />
-        {!horizontal && (
-          <View style={styles.favorite}>
-            <Ionicons name="heart-outline" size={17} color={colors.text} />
-          </View>
-        )}
-      </View>
-      <View style={styles.info}>
-        {recipe.category ? (
-          <Text style={styles.category}>{recipe.category.toUpperCase()}</Text>
-        ) : null}
-        <Text numberOfLines={1} style={styles.title}>
-          {recipe.title || recipe.name}
-        </Text>
-        <View style={styles.meta}>
-          <Text style={styles.metaText}>
-            <Ionicons name="time-outline" size={12} /> {recipe.time || recipe.prep_time}
+
+return (
+  <Animated.View style={style}>
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={0.85}
+      onPress={onPress}
+    >
+      <View style={[styles.card, horizontal && styles.horizontal]}>
+        <View style={styles.imageWrap}>
+          <Image
+            source={{ uri: recipe.image_url }}
+            style={[styles.image, horizontal && styles.horizontalImage]}
+          />
+
+          {!horizontal && (
+            <View style={styles.favorite}>
+              <Ionicons name="heart-outline" size={17} color={colors.text} />
+            </View>
+          )}
+        </View>
+
+        <View style={styles.info}>
+          {recipe.category ? (
+            <Text style={styles.category}>
+              {recipe.category.toUpperCase()}
+            </Text>
+          ) : null}
+
+          <Text numberOfLines={1} style={styles.title}>
+            {recipe.title || recipe.name}
           </Text>
-          <Text style={styles.rating}>★ {recipe.rating}</Text>
+
+          <View style={styles.meta}>
+            <Text style={styles.metaText}>
+              <Ionicons name="time-outline" size={12} />{" "}
+              {recipe.time || recipe.prep_time}
+            </Text>
+            <Text style={styles.rating}>★ {recipe.rating}</Text>
+          </View>
         </View>
       </View>
-    </View>
     </TouchableOpacity>
-    </Animated.View>
-  );
+  </Animated.View>
+);
+
 }
 
 const styles = StyleSheet.create({
