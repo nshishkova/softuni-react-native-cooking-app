@@ -1,21 +1,23 @@
-import React from "react";
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "../theme/colors";
 
 export default function RecipeCard({
-  title,
-  image,
-  time = "20 min",
-  rating = "4.8",
-  category,
+  recipe,
+  onPress,
   horizontal = false,
+  translateX,
 }) {
+
+  if (!recipe) return null;
+
   return (
+    <Animated.View style={{transform: [{translateX: translateX ? translateX.value : 0}]}}>
+    <TouchableOpacity onPress={onPress}>
     <View style={[styles.card, horizontal && styles.horizontal]}>
       <View style={styles.imageWrap}>
         <Image
-          source={{ uri: image }}
+          source={{ uri: recipe.image_url }}
           style={[styles.image, horizontal && styles.horizontalImage]}
         />
         {!horizontal && (
@@ -25,20 +27,22 @@ export default function RecipeCard({
         )}
       </View>
       <View style={styles.info}>
-        {category ? (
-          <Text style={styles.category}>{category.toUpperCase()}</Text>
+        {recipe.category ? (
+          <Text style={styles.category}>{recipe.category.toUpperCase()}</Text>
         ) : null}
         <Text numberOfLines={1} style={styles.title}>
-          {title}
+          {recipe.title || recipe.name}
         </Text>
         <View style={styles.meta}>
           <Text style={styles.metaText}>
-            <Ionicons name="time-outline" size={12} /> {time}
+            <Ionicons name="time-outline" size={12} /> {recipe.time || recipe.prep_time}
           </Text>
-          <Text style={styles.rating}>★ {rating}</Text>
+          <Text style={styles.rating}>★ {recipe.rating}</Text>
         </View>
       </View>
     </View>
+    </TouchableOpacity>
+    </Animated.View>
   );
 }
 

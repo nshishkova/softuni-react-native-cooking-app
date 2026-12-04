@@ -10,6 +10,7 @@ import { useState, useEffect } from "react";
 import colors from "../theme/colors";
 import RecipeCard from "../components/RecipeCard";
 import { recipeApi } from "../api";
+import SwipableRecipeCard from "../components/SwipableRecipeCard";
 
 // Temporary example data
 const recipes = [
@@ -112,23 +113,26 @@ export default function MyRecipesScreen({ navigation }) {
     </>
   );
 
+
 const renderRecipe = ({ item }) => (
-  <Pressable
-    onPress={() =>
-      navigation.navigate("RecipeDetails", {
-        recipeId: item.id,
-      })
+  <SwipableRecipeCard
+    onEdit={() =>
+      navigation.navigate("EditRecipe", { recipeId: item.id })
     }
+    onDelete={() => console.log("Delete", item.id)}
   >
     <RecipeCard
-      title={item.title || item.name}
-      category={item.category}
-      time={item.time || item.prep_time}
-      image={item.image_url}
+      recipe={item}
+      onPress={() =>
+        navigation.navigate("RecipeDetails", {
+          recipeId: item.id,
+        })
+      }
       horizontal
     />
-  </Pressable>
+  </SwipableRecipeCard>
 );
+
 
   return (
     <FlatList
