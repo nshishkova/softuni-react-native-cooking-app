@@ -1,6 +1,6 @@
-
 import { createStackNavigator } from "@react-navigation/stack";
 import MyRecipesScreen from "../screens/MyRecipesScreen";
+import RecipeDetailsScreen from "../screens/RecipeDetailsScreen";
 
 import AuthNavigator from "./AuthNavigator";
 import useAuth from "../contexts/auth-context/useAuth";
@@ -16,10 +16,7 @@ export default function RootNavigator() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {isAuthenticated ? (
         <>
-          <Stack.Screen
-            name="HomeNavigator"
-            component={HomeNavigator}
-          />
+          <Stack.Screen name="HomeNavigator" component={HomeNavigator} />
 
           <Stack.Screen
             name="AddRecipe"
@@ -37,12 +34,15 @@ export default function RootNavigator() {
               title: "My Recipes",
             }}
           />
+
+          <Stack.Screen
+            name="RecipeDetails"
+            component={RecipeDetailsScreen}
+            options={{ headerShown: false }}
+          />
         </>
       ) : (
-        <Stack.Screen
-          name="Auth"
-          component={AuthNavigator}
-        />
+        <Stack.Screen name="Auth" component={AuthNavigator} />
       )}
     </Stack.Navigator>
   );

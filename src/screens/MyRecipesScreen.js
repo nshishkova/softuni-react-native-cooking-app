@@ -113,13 +113,21 @@ export default function MyRecipesScreen({ navigation }) {
   );
 
 const renderRecipe = ({ item }) => (
-  <RecipeCard
-    title={item.title}
-    category={item.category}
-    time={item.time}
-    image={item.image_url}
-    horizontal
-  />
+  <Pressable
+    onPress={() =>
+      navigation.navigate("RecipeDetails", {
+        recipeId: item.id,
+      })
+    }
+  >
+    <RecipeCard
+      title={item.title || item.name}
+      category={item.category}
+      time={item.time || item.prep_time}
+      image={item.image_url}
+      horizontal
+    />
+  </Pressable>
 );
 
   return (

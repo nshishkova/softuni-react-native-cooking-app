@@ -10,6 +10,8 @@ import { useState } from "react";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
+import PhotoPicker from "../components/PhotoPicker";
+import { File } from 'expo-file-system';
 
 // Reusable form input
 function Field({
@@ -40,12 +42,12 @@ function Field({
 
 export default function AddRecipeScreen() {
   const [values, setValues] = useState({
-    image_url: "",
+    image_url: null,
     name: "",
     description: "",
-    category: "",
-    prep_time: "",
-    servings: "",
+    category: "Breakfast",
+    prep_time: 0,
+    servings: 0,
     ingredients: [],
     instructions: "",
   });
@@ -97,7 +99,15 @@ export default function AddRecipeScreen() {
   // Save recipe
   const handleSave = async () => {
     try {
-      await recipeApi.create(values);
+      let imageUrl = values.image_url;
+      if (imageUrl) {
+        const file = new File(imageUrl);
+        const fileName = `${values.name}-${Date.now()}.jpg`;
+
+        imageUrl = await recipeApi.saveImage(file, fileName);
+      }
+
+      await recipeApi.create({ ...values, image_url: imageUrl });
       console.log("Recipe saved successfully");
     } catch (error) {
       console.error("Failed to save recipe:", getErrorMessage(error));
@@ -122,20 +132,17 @@ export default function AddRecipeScreen() {
 
       <Text style={styles.label}>Recipe photo</Text>
 
-      <View style={styles.upload}>
-        <Text style={styles.uploadEmoji}>📷</Text>
-        <Text style={styles.uploadTitle}>Add a beautiful photo</Text>
-        <Text style={styles.uploadHint}>
-          Take a photo or choose from gallery
-        </Text>
-      </View>
+      <PhotoPicker
+        uri={values.image_url}
+        onChange={(uri) => handleChange("image_url", uri)}
+      />
 
-      <Field
+      {/* <Field
         label="Image URL"
         placeholder="e.g. https://example.com/photo.jpg"
         value={values.image_url}
         onChangeText={(text) => handleChange("image_url", text)}
-      />
+      /> */}
 
       <Field
         label="Recipe name"
