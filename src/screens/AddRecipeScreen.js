@@ -50,6 +50,17 @@ export default function AddRecipeScreen() {
     instructions: "",
   });
 
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+
+  const categories = [
+    "Breakfast",
+    "Lunch",
+    "Dinner",
+    "Dessert",
+    "Snacks",
+    "Drinks",
+  ];
+
   const [ingredientInput, setIngredientInput] = useState("");
   const [isShared, setIsShared] = useState(true);
 
@@ -79,9 +90,7 @@ export default function AddRecipeScreen() {
   const handleRemoveIngredient = (index) => {
     setValues((prevValues) => ({
       ...prevValues,
-      ingredients: prevValues.ingredients.filter(
-        (_, i) => i !== index
-      ),
+      ingredients: prevValues.ingredients.filter((_, i) => i !== index),
     }));
   };
 
@@ -145,17 +154,38 @@ export default function AddRecipeScreen() {
 
       <Text style={styles.label}>Category</Text>
 
-      <View style={styles.select}>
-        <TextInput
-          style={styles.categoryInput}
-          placeholder="Choose a category"
-          placeholderTextColor="#B6A9A8"
-          value={values.category}
-          onChangeText={(text) => handleChange("category", text)}
-        />
-        <Text style={styles.chevron}>⌄</Text>
-      </View>
+      <Pressable
+        style={styles.select}
+        onPress={() => setIsCategoryOpen((prev) => !prev)}
+      >
+        <Text
+          style={[
+            styles.categoryText,
+            !values.category && styles.categoryPlaceholder,
+          ]}
+        >
+          {values.category || "Choose a category"}
+        </Text>
 
+        <Text style={styles.chevron}>{isCategoryOpen ? "⌃" : "⌄"}</Text>
+      </Pressable>
+
+      {isCategoryOpen && (
+        <View style={styles.categoryList}>
+          {categories.map((category) => (
+            <Pressable
+              key={category}
+              style={styles.categoryOption}
+              onPress={() => {
+                handleChange("category", category);
+                setIsCategoryOpen(false);
+              }}
+            >
+              <Text style={styles.categoryOptionText}>{category}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <View style={styles.twoColumns}>
         <View style={styles.half}>
           <Field
@@ -192,20 +222,13 @@ export default function AddRecipeScreen() {
         />
       </View>
 
-      <Pressable
-        style={styles.addLine}
-        onPress={handleAddIngredient}
-      >
-        <Text style={styles.addLineText}>
-          ＋ Add another ingredient
-        </Text>
+      <Pressable style={styles.addLine} onPress={handleAddIngredient}>
+        <Text style={styles.addLineText}>＋ Add another ingredient</Text>
       </Pressable>
 
       {values.ingredients.map((ingredient, index) => (
         <View key={index} style={styles.ingredientItem}>
-          <Text style={styles.ingredientText}>
-            {ingredient}
-          </Text>
+          <Text style={styles.ingredientText}>{ingredient}</Text>
 
           <Pressable onPress={() => handleRemoveIngredient(index)}>
             <Text style={styles.removeIngredient}>✕</Text>
@@ -230,25 +253,16 @@ export default function AddRecipeScreen() {
         </View>
 
         <Pressable
-          style={[
-            styles.switch,
-            !isShared && styles.switchOff,
-          ]}
+          style={[styles.switch, !isShared && styles.switchOff]}
           onPress={() => setIsShared((prev) => !prev)}
         >
           <View
-            style={[
-              styles.switchKnob,
-              !isShared && styles.switchKnobOff,
-            ]}
+            style={[styles.switchKnob, !isShared && styles.switchKnobOff]}
           />
         </Pressable>
       </View>
 
-      <Pressable
-        style={styles.saveButton}
-        onPress={handleSave}
-      >
+      <Pressable style={styles.saveButton} onPress={handleSave}>
         <Text style={styles.saveText}>＋ Add recipe</Text>
       </Pressable>
     </ScrollView>
@@ -440,5 +454,33 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "900",
+  },
+  categoryText: {
+    color: colors.text,
+    fontSize: 12,
+  },
+
+  categoryPlaceholder: {
+    color: "#B6A9A8",
+  },
+
+  categoryList: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    marginTop: 6,
+    overflow: "hidden",
+  },
+
+  categoryOption: {
+    padding: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+
+  categoryOptionText: {
+    color: colors.text,
+    fontSize: 12,
   },
 });
