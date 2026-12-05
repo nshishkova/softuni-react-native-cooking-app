@@ -6,8 +6,9 @@ import {
   Pressable,
   TextInput,
   KeyboardAvoidingView,
+  Platform,
 } from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
@@ -42,7 +43,10 @@ function Field({
   );
 }
 
-export default function AddRecipeScreen() {
+export default function AddRecipeScreen({navigation, route}) {
+
+  const isEdit = !!route?.params?.isEdit;
+  const recipeId = route?.params?.recipeId;
 
   const [values, setValues] = useState({
     image_url: null,
@@ -54,6 +58,29 @@ export default function AddRecipeScreen() {
     ingredients: [],
     instructions: "",
   });
+
+  useEffect(() => {
+    if (isEdit && recipeId) {
+      const fetchRecipe = async () => {
+        try {
+          const recipe = await recipeApi.getById(recipeId);
+          setValues({
+            image_url: recipe.image_url,
+            name: recipe.name,
+            description: recipe.description,
+            category: recipe.category,
+            prep_time: recipe.prep_time,
+            servings: recipe.servings,
+            ingredients: recipe.ingredients,
+            instructions: recipe.instructions,
+          });
+        } catch (error) {
+          console.error("Failed to fetch recipe:", getErrorMessage(error));
+        }
+      };
+      fetchRecipe();
+    }
+  }, [isEdit, recipeId]);
 
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
 

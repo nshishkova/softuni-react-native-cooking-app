@@ -67,7 +67,7 @@ export default function MyRecipesScreen({ navigation }) {
       setRefreshing(false);
   };
 
-  const deletePlaceHandler = async (recipeId) => {
+  const deleteRecipeHandler = async (recipeId) => {
     try {
       await recipeApi.remove(recipeId);
       setMyRecipes((prevRecipes) => prevRecipes.filter((recipe) => recipe.id !== recipeId)); 
@@ -136,7 +136,8 @@ const renderRecipe = ({ item }) => (
         recipeId: item.id,
       })
     }
-    onDelete={() => deletePlaceHandler(item.id)}
+    onDelete={() => deleteRecipeHandler(item.id)}
+    onEdit={() => navigation.navigate("AddRecipe", { recipeId: item.id, isEdit: true })}
     horizontal
   />
 );
