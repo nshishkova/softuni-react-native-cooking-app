@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Pressable,
   TextInput,
+  KeyboardAvoidingView,
 } from "react-native";
 import { useState } from "react";
 import colors from "../theme/colors";
@@ -12,6 +13,7 @@ import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
 import PhotoPicker from "../components/PhotoPicker";
 import { File } from 'expo-file-system';
+import ScreenHeader from "../components/ScreenHeader";
 
 // Reusable form input
 function Field({
@@ -41,6 +43,7 @@ function Field({
 }
 
 export default function AddRecipeScreen() {
+
   const [values, setValues] = useState({
     image_url: null,
     name: "",
@@ -109,12 +112,21 @@ export default function AddRecipeScreen() {
 
       await recipeApi.create({ ...values, image_url: imageUrl });
       console.log("Recipe saved successfully");
+      navigation.goBack();
     } catch (error) {
       console.error("Failed to save recipe:", getErrorMessage(error));
     }
   };
 
   return (
+
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === "ios" ? "padding" : 'height'}
+    > 
+
+    <ScreenHeader title="Add Recipe" />
+
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -273,6 +285,7 @@ export default function AddRecipeScreen() {
         <Text style={styles.saveText}>＋ Add recipe</Text>
       </Pressable>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 

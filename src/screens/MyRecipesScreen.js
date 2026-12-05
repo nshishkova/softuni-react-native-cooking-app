@@ -5,11 +5,12 @@ import {
   FlatList,
   StyleSheet,
   Pressable,
+  RefreshControl,
 } from "react-native";
 import { useState, useEffect } from "react";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
-import SwipableRecipeCard from "../components/SwipableRecipeCard";
+import SwipeableCard from "../components/SwipeableCard";
 
 // Temporary example data
 const recipes = [
@@ -48,20 +49,32 @@ const recipes = [
 ];
 
 export default function MyRecipesScreen({ navigation }) {
+  const [refreshing, setRefreshing] = useState(false);
   const [myRecipes, setMyRecipes] = useState(recipes);
 
   useEffect(() => {
-    const fetchRecipes = async () => {
-      try {
-        const data = await recipeApi.getAll();
-        setMyRecipes(data);
-      } catch (error) {
-        console.error("Failed to fetch recipes:", error);
-      }
-    };
-
-    fetchRecipes();
+    refreshHandler();
   }, []);
+
+  const refreshHandler = async () => {
+    setRefreshing(true);
+    try {
+      const data = await recipeApi.getAll();
+      setMyRecipes(data);
+    } catch (error) {
+      console.error("Failed to fetch recipes:", error);
+    } 
+      setRefreshing(false);
+  };
+
+  const deletePlaceHandler = async (recipeId) => {
+    try {
+      await recipeApi.remove(recipeId);
+      setMyRecipes((prevRecipes) => prevRecipes.filter((recipe) => recipe.id !== recipeId)); 
+    } catch (error) {
+      console.error("Failed to delete recipe:", error);
+    }
+  };
 
   const renderHeader = () => (
     <>
@@ -116,13 +129,14 @@ export default function MyRecipesScreen({ navigation }) {
 
 
 const renderRecipe = ({ item }) => (
-  <SwipableRecipeCard
+  <SwipeableCard
     recipe={item}
     onPress={() =>
       navigation.navigate("RecipeDetails", {
         recipeId: item.id,
       })
     }
+    onDelete={() => deletePlaceHandler(item.id)}
     horizontal
   />
 );
@@ -137,6 +151,13 @@ const renderRecipe = ({ item }) => (
       data={myRecipes}
       renderItem={renderRecipe}
       keyExtractor={(item) => String(item.id)}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing} onRefresh={refreshHandler}
+           
+        
+        />
+      }
       ListHeaderComponent={renderHeader}
       showsVerticalScrollIndicator={false}
       ListEmptyComponent={
