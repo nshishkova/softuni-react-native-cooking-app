@@ -1,3 +1,4 @@
+import { isLocalFile } from "../utils/file.utils";
 import {
   View,
   Text,
@@ -13,8 +14,9 @@ import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
 import PhotoPicker from "../components/PhotoPicker";
-import { File } from 'expo-file-system';
+import { File } from "expo-file-system";
 import ScreenHeader from "../components/ScreenHeader";
+import { parseLink } from "../utils/list.utils";
 
 // Reusable form input
 function Field({
@@ -43,8 +45,7 @@ function Field({
   );
 }
 
-export default function AddRecipeScreen({navigation, route}) {
-
+export default function AddRecipeScreen({ navigation, route }) {
   const isEdit = !!route?.params?.isEdit;
   const recipeId = route?.params?.recipeId;
 
@@ -65,14 +66,9 @@ export default function AddRecipeScreen({navigation, route}) {
         try {
           const recipe = await recipeApi.getById(recipeId);
           setValues({
-            image_url: recipe.image_url,
-            name: recipe.name,
-            description: recipe.description,
-            category: recipe.category,
-            prep_time: recipe.prep_time,
-            servings: recipe.servings,
-            ingredients: recipe.ingredients,
-            instructions: recipe.instructions,
+            ...recipe,
+            ingredients: parseLink(recipe.ingredients),
+            instructions: parseLink(recipe.instructions),
           });
         } catch (error) {
           console.error("Failed to fetch recipe:", getErrorMessage(error));
@@ -130,14 +126,20 @@ export default function AddRecipeScreen({navigation, route}) {
   const handleSave = async () => {
     try {
       let imageUrl = values.image_url;
-      if (imageUrl) {
+
+      if (isLocalFile(imageUrl)) {
         const file = new File(imageUrl);
         const fileName = `${values.name}-${Date.now()}.jpg`;
 
         imageUrl = await recipeApi.saveImage(file, fileName);
       }
 
-      await recipeApi.create({ ...values, image_url: imageUrl });
+      if (isEdit) {
+        await recipeApi.update(recipeId, { ...values, image_url: imageUrl });
+      } else {
+        await recipeApi.create({ ...values, image_url: imageUrl });
+      }
+
       console.log("Recipe saved successfully");
       navigation.goBack();
     } catch (error) {
@@ -146,172 +148,172 @@ export default function AddRecipeScreen({navigation, route}) {
   };
 
   return (
-
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === "ios" ? "padding" : 'height'}
-    > 
-
-    <ScreenHeader title="Add Recipe" />
-
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <Text style={styles.kicker}>SHARE SOMETHING DELICIOUS</Text>
+      <ScreenHeader title={isEdit ? "Edit Recipe" : "Add New Recipe"} />
 
-      <Text style={styles.title}>
-        Create a recipe <Text>🍒</Text>
-      </Text>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.kicker}>SHARE SOMETHING DELICIOUS</Text>
 
-      <Text style={styles.subtitle}>
-        Every good recipe has a story. Let's add yours!
-      </Text>
+        <Text style={styles.title}>
+          Create a recipe <Text>🍒</Text>
+        </Text>
 
-      <Text style={styles.label}>Recipe photo</Text>
+        <Text style={styles.subtitle}>
+          Every good recipe has a story. Let's add yours!
+        </Text>
 
-      <PhotoPicker
-        uri={values.image_url}
-        onChange={(uri) => handleChange("image_url", uri)}
-      />
+        <Text style={styles.label}>Recipe photo</Text>
 
-      {/* <Field
+        <PhotoPicker
+          uri={values.image_url}
+          onChange={(uri) => handleChange("image_url", uri)}
+        />
+
+        {/* <Field
         label="Image URL"
         placeholder="e.g. https://example.com/photo.jpg"
         value={values.image_url}
         onChangeText={(text) => handleChange("image_url", text)}
       /> */}
 
-      <Field
-        label="Recipe name"
-        placeholder="e.g. Creamy tomato pasta"
-        value={values.name}
-        onChangeText={(text) => handleChange("name", text)}
-      />
-
-      <Field
-        label="Description"
-        placeholder="Tell us a little about your dish..."
-        value={values.description}
-        onChangeText={(text) => handleChange("description", text)}
-        multiline
-      />
-
-      <Text style={styles.label}>Category</Text>
-
-      <Pressable
-        style={styles.select}
-        onPress={() => setIsCategoryOpen((prev) => !prev)}
-      >
-        <Text
-          style={[
-            styles.categoryText,
-            !values.category && styles.categoryPlaceholder,
-          ]}
-        >
-          {values.category || "Choose a category"}
-        </Text>
-
-        <Text style={styles.chevron}>{isCategoryOpen ? "⌃" : "⌄"}</Text>
-      </Pressable>
-
-      {isCategoryOpen && (
-        <View style={styles.categoryList}>
-          {categories.map((category) => (
-            <Pressable
-              key={category}
-              style={styles.categoryOption}
-              onPress={() => {
-                handleChange("category", category);
-                setIsCategoryOpen(false);
-              }}
-            >
-              <Text style={styles.categoryOptionText}>{category}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-      <View style={styles.twoColumns}>
-        <View style={styles.half}>
-          <Field
-            label="Prep time"
-            placeholder="25 min"
-            value={values.prep_time}
-            onChangeText={(text) => handleChange("prep_time", text)}
-            keyboardType="numeric"
-          />
-        </View>
-
-        <View style={styles.half}>
-          <Field
-            label="Servings"
-            placeholder="2 people"
-            value={values.servings}
-            onChangeText={(text) => handleChange("servings", text)}
-            keyboardType="numeric"
-          />
-        </View>
-      </View>
-
-      <Text style={styles.label}>Ingredients</Text>
-
-      <View style={styles.input}>
-        <TextInput
-          style={styles.ingredientInput}
-          placeholder="Add ingredients..."
-          placeholderTextColor="#B6A9A8"
-          value={ingredientInput}
-          onChangeText={setIngredientInput}
-          onSubmitEditing={handleAddIngredient}
-          returnKeyType="done"
+        <Field
+          label="Recipe name"
+          placeholder="e.g. Creamy tomato pasta"
+          value={values.name}
+          onChangeText={(text) => handleChange("name", text)}
         />
-      </View>
 
-      <Pressable style={styles.addLine} onPress={handleAddIngredient}>
-        <Text style={styles.addLineText}>＋ Add another ingredient</Text>
-      </Pressable>
+        <Field
+          label="Description"
+          placeholder="Tell us a little about your dish..."
+          value={values.description}
+          onChangeText={(text) => handleChange("description", text)}
+          multiline
+        />
 
-      {values.ingredients.map((ingredient, index) => (
-        <View key={index} style={styles.ingredientItem}>
-          <Text style={styles.ingredientText}>{ingredient}</Text>
-
-          <Pressable onPress={() => handleRemoveIngredient(index)}>
-            <Text style={styles.removeIngredient}>✕</Text>
-          </Pressable>
-        </View>
-      ))}
-
-      <Field
-        label="Cooking instructions"
-        placeholder="Step by step, how do we make it?"
-        value={values.instructions}
-        onChangeText={(text) => handleChange("instructions", text)}
-        multiline
-      />
-
-      <View style={styles.switchRow}>
-        <View>
-          <Text style={styles.switchTitle}>Share with community</Text>
-          <Text style={styles.switchSubtitle}>
-            Let everyone discover your recipe
-          </Text>
-        </View>
+        <Text style={styles.label}>Category</Text>
 
         <Pressable
-          style={[styles.switch, !isShared && styles.switchOff]}
-          onPress={() => setIsShared((prev) => !prev)}
+          style={styles.select}
+          onPress={() => setIsCategoryOpen((prev) => !prev)}
         >
-          <View
-            style={[styles.switchKnob, !isShared && styles.switchKnobOff]}
-          />
-        </Pressable>
-      </View>
+          <Text
+            style={[
+              styles.categoryText,
+              !values.category && styles.categoryPlaceholder,
+            ]}
+          >
+            {values.category || "Choose a category"}
+          </Text>
 
-      <Pressable style={styles.saveButton} onPress={handleSave}>
-        <Text style={styles.saveText}>＋ Add recipe</Text>
-      </Pressable>
-    </ScrollView>
+          <Text style={styles.chevron}>{isCategoryOpen ? "⌃" : "⌄"}</Text>
+        </Pressable>
+
+        {isCategoryOpen && (
+          <View style={styles.categoryList}>
+            {categories.map((category) => (
+              <Pressable
+                key={category}
+                style={styles.categoryOption}
+                onPress={() => {
+                  handleChange("category", category);
+                  setIsCategoryOpen(false);
+                }}
+              >
+                <Text style={styles.categoryOptionText}>{category}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        <View style={styles.twoColumns}>
+          <View style={styles.half}>
+            <Field
+              label="Prep time"
+              placeholder="25 min"
+              value={values.prep_time}
+              onChangeText={(text) => handleChange("prep_time", text)}
+              keyboardType="numeric"
+            />
+          </View>
+
+          <View style={styles.half}>
+            <Field
+              label="Servings"
+              placeholder="2 people"
+              value={values.servings}
+              onChangeText={(text) => handleChange("servings", text)}
+              keyboardType="numeric"
+            />
+          </View>
+        </View>
+
+        <Text style={styles.label}>Ingredients</Text>
+
+        <View style={styles.input}>
+          <TextInput
+            style={styles.ingredientInput}
+            placeholder="Add ingredients..."
+            placeholderTextColor="#B6A9A8"
+            value={ingredientInput}
+            onChangeText={setIngredientInput}
+            onSubmitEditing={handleAddIngredient}
+            returnKeyType="done"
+          />
+        </View>
+
+        <Pressable style={styles.addLine} onPress={handleAddIngredient}>
+          <Text style={styles.addLineText}>＋ Add another ingredient</Text>
+        </Pressable>
+
+        {values.ingredients.map((ingredient, index) => (
+          <View key={index} style={styles.ingredientItem}>
+            <Text style={styles.ingredientText}>{ingredient}</Text>
+
+            <Pressable onPress={() => handleRemoveIngredient(index)}>
+              <Text style={styles.removeIngredient}>✕</Text>
+            </Pressable>
+          </View>
+        ))}
+
+        <Field
+          label="Cooking instructions"
+          placeholder="Step by step, how do we make it?"
+          value={values.instructions}
+          onChangeText={(text) => handleChange("instructions", text)}
+          multiline
+        />
+
+        <View style={styles.switchRow}>
+          <View>
+            <Text style={styles.switchTitle}>Share with community</Text>
+            <Text style={styles.switchSubtitle}>
+              Let everyone discover your recipe
+            </Text>
+          </View>
+
+          <Pressable
+            style={[styles.switch, !isShared && styles.switchOff]}
+            onPress={() => setIsShared((prev) => !prev)}
+          >
+            <View
+              style={[styles.switchKnob, !isShared && styles.switchKnobOff]}
+            />
+          </Pressable>
+        </View>
+
+        <Pressable style={styles.saveButton} onPress={handleSave}>
+          <Text style={styles.saveText}>
+            {isEdit ? "Update recipe" : "＋ Create recipe"}
+          </Text>
+        </Pressable>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

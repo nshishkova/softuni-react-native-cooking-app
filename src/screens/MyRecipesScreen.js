@@ -7,7 +7,8 @@ import {
   Pressable,
   RefreshControl,
 } from "react-native";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
@@ -55,6 +56,12 @@ export default function MyRecipesScreen({ navigation }) {
   useEffect(() => {
     refreshHandler();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshHandler();
+    }, [])
+  );
 
   const refreshHandler = async () => {
     setRefreshing(true);
