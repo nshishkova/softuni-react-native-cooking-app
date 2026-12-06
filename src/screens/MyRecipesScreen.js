@@ -13,45 +13,9 @@ import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
 
-// Temporary example data
-const recipes = [
-  {
-    id: "1",
-    title: "Creamy tomato pasta",
-    category: "DINNER",
-    time: "30 min",
-    emoji: "🍝",
-    background: "#FCE8D8",
-  },
-  {
-    id: "2",
-    title: "Peach overnight oats",
-    category: "BREAKFAST",
-    time: "10 min",
-    emoji: "🥣",
-    background: "#F8EBCF",
-  },
-  {
-    id: "3",
-    title: "Chocolate banana bites",
-    category: "DESSERT",
-    time: "15 min",
-    emoji: "🍌",
-    background: "#EADFD9",
-  },
-  {
-    id: "4",
-    title: "Green goddess salad",
-    category: "LUNCH",
-    time: "18 min",
-    emoji: "🥬",
-    background: "#E8F0DF",
-  },
-];
-
 export default function MyRecipesScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
-  const [myRecipes, setMyRecipes] = useState(recipes);
+  const [myRecipes, setMyRecipes] = useState([]);
 
   useEffect(() => {
     refreshHandler();

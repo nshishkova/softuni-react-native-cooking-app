@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 
 export default function useSecureState(key, initialValue) {
     const [state, setState] = useState(initialValue);
+    const [isLoaded, setIsLoaded] = useState(false);
 
     // Load state from SecureStore on mount
     useEffect(() => {
@@ -14,6 +15,8 @@ export default function useSecureState(key, initialValue) {
                 }
             } catch (error) {
                 console.error("Failed to load state from SecureStore", error);
+            } finally {
+                setIsLoaded(true);
             }
         };
 
@@ -22,6 +25,8 @@ export default function useSecureState(key, initialValue) {
 
     // Save state to SecureStore whenever it changes
     useEffect(() => {
+        if (!isLoaded) return;
+
         const saveState = async () => {
             try {
                 await SecureStore.setItemAsync(key, JSON.stringify(state));
@@ -31,7 +36,7 @@ export default function useSecureState(key, initialValue) {
         };
 
         saveState();
-    }, [key, state]);
+    }, [key, state, isLoaded]);
 
     return [state, setState];
 }
