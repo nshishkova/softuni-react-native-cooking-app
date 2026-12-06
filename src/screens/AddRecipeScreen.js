@@ -17,6 +17,7 @@ import PhotoPicker from "../components/PhotoPicker";
 import { File } from "expo-file-system";
 import ScreenHeader from "../components/ScreenHeader";
 import { parseLink } from "../utils/list.utils";
+import { validateRecipe, hasErrors } from "../utils/validation.utils";
 
 // Reusable form input
 function Field({
@@ -26,13 +27,14 @@ function Field({
   onChangeText,
   multiline = false,
   keyboardType = "default",
+  error,
 }) {
   return (
     <View style={styles.fieldWrap}>
       <Text style={styles.label}>{label}</Text>
 
       <TextInput
-        style={[styles.input, multiline && styles.textArea]}
+        style={[styles.input, multiline && styles.textArea, error && styles.inputError]}
         placeholder={placeholder}
         placeholderTextColor="#B6A9A8"
         value={value}
@@ -41,6 +43,7 @@ function Field({
         keyboardType={keyboardType}
         textAlignVertical={multiline ? "top" : "center"}
       />
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }
@@ -54,8 +57,8 @@ export default function AddRecipeScreen({ navigation, route }) {
     name: "",
     description: "",
     category: "Breakfast",
-    prep_time: 0,
-    servings: 0,
+    prep_time: "",
+    servings: "",
     ingredients: [],
     instructions: "",
   });
@@ -67,8 +70,10 @@ export default function AddRecipeScreen({ navigation, route }) {
           const recipe = await recipeApi.getById(recipeId);
           setValues({
             ...recipe,
+            prep_time: String(recipe.prep_time ?? ""),
+            servings: String(recipe.servings ?? ""),
             ingredients: parseLink(recipe.ingredients),
-            instructions: parseLink(recipe.instructions),
+            instructions: parseLink(recipe.instructions).join("\n"),
           });
         } catch (error) {
           console.error("Failed to fetch recipe:", getErrorMessage(error));
@@ -79,6 +84,7 @@ export default function AddRecipeScreen({ navigation, route }) {
   }, [isEdit, recipeId]);
 
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const categories = [
     "Breakfast",
@@ -98,6 +104,7 @@ export default function AddRecipeScreen({ navigation, route }) {
       ...prevValues,
       [name]: value,
     }));
+    setErrors((prevErrors) => ({ ...prevErrors, [name]: undefined }));
   };
 
   // Add ingredient
@@ -110,6 +117,7 @@ export default function AddRecipeScreen({ navigation, route }) {
       ...prevValues,
       ingredients: [...prevValues.ingredients, ingredient],
     }));
+    setErrors((prevErrors) => ({ ...prevErrors, ingredients: undefined }));
 
     setIngredientInput("");
   };
@@ -124,6 +132,11 @@ export default function AddRecipeScreen({ navigation, route }) {
 
   // Save recipe
   const handleSave = async () => {
+    const validationErrors = validateRecipe(values);
+    setErrors(validationErrors);
+
+    if (hasErrors(validationErrors)) return;
+
     try {
       let imageUrl = values.image_url;
 
@@ -188,6 +201,7 @@ export default function AddRecipeScreen({ navigation, route }) {
           placeholder="e.g. Creamy tomato pasta"
           value={values.name}
           onChangeText={(text) => handleChange("name", text)}
+          error={errors.name}
         />
 
         <Field
@@ -239,6 +253,7 @@ export default function AddRecipeScreen({ navigation, route }) {
               placeholder="25 min"
               value={values.prep_time}
               onChangeText={(text) => handleChange("prep_time", text)}
+              error={errors.prep_time}
               keyboardType="numeric"
             />
           </View>
@@ -249,6 +264,7 @@ export default function AddRecipeScreen({ navigation, route }) {
               placeholder="2 people"
               value={values.servings}
               onChangeText={(text) => handleChange("servings", text)}
+              error={errors.servings}
               keyboardType="numeric"
             />
           </View>
@@ -267,6 +283,10 @@ export default function AddRecipeScreen({ navigation, route }) {
             returnKeyType="done"
           />
         </View>
+
+        {errors.ingredients ? (
+          <Text style={styles.errorText}>{errors.ingredients}</Text>
+        ) : null}
 
         <Pressable style={styles.addLine} onPress={handleAddIngredient}>
           <Text style={styles.addLineText}>＋ Add another ingredient</Text>
@@ -287,6 +307,7 @@ export default function AddRecipeScreen({ navigation, route }) {
           placeholder="Step by step, how do we make it?"
           value={values.instructions}
           onChangeText={(text) => handleChange("instructions", text)}
+          error={errors.instructions}
           multiline
         />
 
@@ -378,6 +399,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     color: colors.text,
     fontSize: 12,
+  },
+
+  inputError: {
+    borderColor: "#D9534F",
+  },
+
+  errorText: {
+    color: "#D9534F",
+    fontSize: 10,
+    marginTop: 5,
   },
 
   textArea: {

@@ -137,7 +137,13 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         </View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.category}>BREAKFAST · COMMUNITY RECIPE</Text>
+        {recipe.category ? (
+          <Text style={styles.category}>
+            {recipe.category.toUpperCase()}
+            {/* TODO: show when "Share with community" is saved to the database */}
+            {/* {recipe.is_shared ? " · COMMUNITY RECIPE" : ""} */}
+          </Text>
+        ) : null}
         <Text style={styles.title}>{recipe?.name}</Text>
         <Text style={styles.description}>{recipe?.description}</Text>
         <View style={styles.stats}>
