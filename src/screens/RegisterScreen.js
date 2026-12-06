@@ -7,6 +7,7 @@ import AuthButton from "../components/auth/AuthButton";
 import AuthDivider from "../components/auth/AuthDivider";
 import SocialAuthButton from "../components/auth/SocialAuthButton";
 import colors from "../theme/colors";
+import { validateRegister, hasErrors, PASSWORD_MIN_LENGTH } from "../utils/validation.utils";
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
@@ -17,16 +18,27 @@ export default function RegisterScreen({ navigation }) {
     password: "",
     confirmPassword: "",
   });
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const changeHandler = (name, value) => {
     setValues((state) => ({
       ...state,
       [name]: value,
     }));
+    // Clear the error of the field the user is editing
+    setErrors((state) => ({ ...state, [name]: undefined }));
   };
 
   const submitHandler = async () => {
-    await register(values.email, values.password, values.name);
+    const validationErrors = validateRegister(values);
+    setErrors(validationErrors);
+
+    if (hasErrors(validationErrors)) return;
+
+    setIsSubmitting(true);
+    await register(values.email.trim(), values.password, values.name.trim());
+    setIsSubmitting(false);
   };
 
   return (
@@ -48,6 +60,7 @@ export default function RegisterScreen({ navigation }) {
         icon="person-outline"
         value={values.name}
         onChangeText={(text) => changeHandler("name", text)}
+        error={errors.name}
         autoCapitalize="words"
       />
       <AuthInput
@@ -56,6 +69,7 @@ export default function RegisterScreen({ navigation }) {
         icon="mail-outline"
         value={values.email}
         onChangeText={(text) => changeHandler("email", text)}
+        error={errors.email}
         keyboardType="email-address"
       />
       <AuthInput
@@ -64,6 +78,7 @@ export default function RegisterScreen({ navigation }) {
         icon="lock-closed-outline"
         value={values.password}
         onChangeText={(text) => changeHandler("password", text)}
+        error={errors.password}
         secureTextEntry
       />
       <AuthInput
@@ -72,14 +87,15 @@ export default function RegisterScreen({ navigation }) {
         icon="lock-closed-outline"
         value={values.confirmPassword}
         onChangeText={(text) => changeHandler("confirmPassword", text)}
+        error={errors.confirmPassword}
         secureTextEntry
       />
       <Text style={styles.hint}>
-        Use at least 8 characters for a stronger password.
+        Use at least {PASSWORD_MIN_LENGTH} characters for a stronger password.
       </Text>
-      <AuthButton title="Create account" onPress={submitHandler} />
-      <AuthDivider label="or sign up with" />
-      <SocialAuthButton title="Continue with Apple" onPress={() => {}} />
+      <AuthButton title="Create account" onPress={submitHandler} loading={isSubmitting} />
+      {/* <AuthDivider label="or sign up with" />
+      <SocialAuthButton title="Continue with Apple" onPress={() => {}} /> */}
     </AuthLayout>
   );
 }

@@ -187,14 +187,14 @@ export default function RecipeDetailsScreen({ route, navigation }) {
           </View>
         ))}
 
-<Pressable
+{/* <Pressable
   style={styles.addButton}
   onPress={() => {
     // Meal Planner
   }}
 >
   <Text style={styles.addButtonText}>＋ Add to meal plan</Text>
-</Pressable>
+</Pressable> */}
       </View>
     </ScrollView>
   );

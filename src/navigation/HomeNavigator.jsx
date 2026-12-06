@@ -31,7 +31,7 @@ export default function HomeNavigator() {
                       ),
                     }}
                   />
-                  <Stack.Screen
+                  {/* <Stack.Screen
                     name="MealPlanner"
                     component={MealPlannerScreen}
                     options={{
@@ -39,8 +39,8 @@ export default function HomeNavigator() {
                         <Icon name="calendar-today" color={color} size={size} />
                       ),
                     }}
-                  />
-                  <Stack.Screen
+                  /> */}
+                  {/* <Stack.Screen
                     name="ShoppingList"
                     component={ShoppingListScreen}
                     options={{
@@ -48,7 +48,7 @@ export default function HomeNavigator() {
                         <Icon name="shopping-cart" color={color} size={size} />
                       ),
                     }}
-                  />
+                  /> */}
                   <Stack.Screen
                     name="Profile"
                     component={ProfileScreen}

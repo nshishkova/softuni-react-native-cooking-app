@@ -7,6 +7,7 @@ import AuthButton from "../components/auth/AuthButton";
 import AuthDivider from "../components/auth/AuthDivider";
 import SocialAuthButton from "../components/auth/SocialAuthButton";
 import colors from "../theme/colors";
+import { validateLogin, hasErrors } from "../utils/validation.utils";
 
 export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
@@ -15,16 +16,26 @@ export default function LoginScreen({ navigation }) {
       email: "",
       password: "",
     });
+    const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
   
     const changeHandler = (name, value) => {
       setValues((state) => ({
         ...state,
         [name]: value,
       }));
+      setErrors((state) => ({ ...state, [name]: undefined }));
     };
   
-    const submitHandler = () => {
-      login(values.email, values.password);
+    const submitHandler = async () => {
+      const validationErrors = validateLogin(values);
+      setErrors(validationErrors);
+
+      if (hasErrors(validationErrors)) return;
+
+      setIsSubmitting(true);
+      await login(values.email.trim(), values.password);
+      setIsSubmitting(false);
     };
 
   return (
@@ -40,14 +51,14 @@ export default function LoginScreen({ navigation }) {
         </View>
       }
     >
-      <AuthInput label="Email address" placeholder="you@example.com" icon="mail-outline" value={values.email} onChangeText={(text) => changeHandler("email", text)} keyboardType="email-address" />
-      <AuthInput label="Password" placeholder="Enter your password" icon="lock-closed-outline" value={values.password} onChangeText={(text) => changeHandler("password", text)} secureTextEntry />
-      <Pressable style={styles.forgot} onPress={() => {}}>
+      <AuthInput label="Email address" placeholder="you@example.com" icon="mail-outline" value={values.email} onChangeText={(text) => changeHandler("email", text)} keyboardType="email-address" error={errors.email} />
+      <AuthInput label="Password" placeholder="Enter your password" icon="lock-closed-outline" value={values.password} onChangeText={(text) => changeHandler("password", text)} secureTextEntry error={errors.password} />
+      {/* <Pressable style={styles.forgot} onPress={() => {}}>
         <Text style={styles.link}>Forgot password?</Text>
-      </Pressable>
-      <AuthButton title="Sign in" onPress={submitHandler} />
-      <AuthDivider />
-      <SocialAuthButton onPress={() => {}} />
+      </Pressable> */}
+      <AuthButton title="Sign in" onPress={submitHandler} loading={isSubmitting} />
+      {/* <AuthDivider /> */}
+      {/* <SocialAuthButton onPress={() => {}} /> */}
     </AuthLayout>
   );
 }

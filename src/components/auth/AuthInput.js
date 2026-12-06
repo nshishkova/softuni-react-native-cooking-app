@@ -12,6 +12,7 @@ export default function AuthInput({
   secureTextEntry = false,
   keyboardType = "default",
   autoCapitalize = "none",
+  error,
 }) {
   const [visible, setVisible] = useState(false);
   const isPassword = secureTextEntry;
@@ -19,7 +20,7 @@ export default function AuthInput({
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputShell}>
+      <View style={[styles.inputShell, error && styles.inputShellError]}>
         {icon ? <Ionicons name={icon} size={18} color={colors.textSecondary} /> : null}
         <TextInput
           style={styles.input}
@@ -38,6 +39,7 @@ export default function AuthInput({
           </Pressable>
         ) : null}
       </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
 }
@@ -46,5 +48,7 @@ const styles = StyleSheet.create({
   wrapper: { marginBottom: 15 },
   label: { color: colors.text, fontSize: 11, fontWeight: "800", marginBottom: 7 },
   inputShell: { minHeight: 49, borderRadius: 15, borderWidth: 1, borderColor: colors.border, backgroundColor: "#FFFCFA", paddingHorizontal: 13, flexDirection: "row", alignItems: "center", gap: 9 },
+  inputShellError: { borderColor: "#D9534F" },
+  error: { color: "#D9534F", fontSize: 10, marginTop: 5 },
   input: { flex: 1, color: colors.text, fontSize: 12, paddingVertical: 11 },
 });
