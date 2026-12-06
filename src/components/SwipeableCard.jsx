@@ -1,7 +1,7 @@
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import RecipeCard from './RecipeCard';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import Animated, { useAnimatedStyle, interpolate, Extrapolation } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import colors from '../theme/colors';
 

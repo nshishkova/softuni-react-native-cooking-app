@@ -2,13 +2,13 @@
 import {
   View,
   Text,
-  FlatList,
   StyleSheet,
   Pressable,
   RefreshControl,
 } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
+import { FlatList } from "react-native-gesture-handler";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
