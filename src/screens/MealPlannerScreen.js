@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
@@ -13,8 +14,10 @@ const meals = [
 ];
 
 export default function MealPlannerScreen() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <ScreenHeader title="Meal Planner" subtitle="A DELICIOUS WEEK AHEAD" rightText="+ Add" />
       <View style={styles.weekCard}>
         <View style={styles.weekHead}><Text style={styles.month}>December 2026</Text><Text style={styles.weekAction}>‹     ›</Text></View>

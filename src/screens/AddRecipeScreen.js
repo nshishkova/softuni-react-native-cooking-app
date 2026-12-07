@@ -7,10 +7,11 @@ import {
   Pressable,
   TextInput,
   KeyboardAvoidingView,
-  Platform,
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderHeight } from "@react-navigation/elements";
 import { useEffect, useState } from "react";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
@@ -51,6 +52,9 @@ function Field({
 }
 
 export default function AddRecipeScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+
   const isEdit = !!route?.params?.isEdit;
   const recipeId = route?.params?.recipeId;
 
@@ -212,13 +216,14 @@ export default function AddRecipeScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView
       style={styles.screen}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <ScreenHeader title={isEdit ? "Edit Recipe" : "Add New Recipe"} />
 
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.kicker}>SHARE SOMETHING DELICIOUS</Text>
@@ -398,7 +403,7 @@ export default function AddRecipeScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, paddingTop: 58, paddingBottom: 40 },
+  content: { padding: 20 },
 
   kicker: {
     color: colors.primaryDark,

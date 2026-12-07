@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
@@ -12,8 +13,10 @@ const groups = [
 ];
 
 export default function ShoppingListScreen() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <ScreenHeader title="Shopping List" subtitle="YOUR LITTLE MARKET LIST" rightText="+ Add" />
       <View style={styles.summary}>
         <View><Text style={styles.summaryLabel}>THIS WEEK</Text><Text style={styles.summaryTitle}>Your shopping basket</Text><Text style={styles.summarySub}>0 of 8 items completed</Text></View>

@@ -6,6 +6,7 @@ import {
   Pressable,
   Image,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useEffect } from "react";
 import { getErrorMessage } from "../utils/error.utils";
 import { recipeApi } from "../api";
@@ -42,6 +43,8 @@ const cleanStep = (step) => {
 };
 
 export default function RecipeDetailsScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
+
   const { recipeId } = route.params;
 
   const [recipe, setRecipe] = useState(null);
@@ -80,7 +83,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   if (isLoading) {
     return (
-      <View style={styles.body}>
+      <View style={[styles.body, { paddingTop: insets.top + 22 }]}>
         <Text style={styles.description}>Loading recipe...</Text>
       </View>
     );
@@ -88,7 +91,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   if (error) {
     return (
-      <View style={styles.body}>
+      <View style={[styles.body, { paddingTop: insets.top + 22 }]}>
         <Text style={styles.description}>{error}</Text>
         <Text
           style={styles.back}
@@ -102,7 +105,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   if (!recipe) {
     return (
-      <View style={styles.body}>
+      <View style={[styles.body, { paddingTop: insets.top + 22 }]}>
         <Text style={styles.description}>Recipe not found.</Text>
       </View>
     );
@@ -113,10 +116,14 @@ export default function RecipeDetailsScreen({ route, navigation }) {
   const instructions = parseList(recipe.instructions);
 
   return (
-    <ScrollView style={styles.screen} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={{ paddingBottom: insets.bottom }}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.cover}>
         <Pressable
-          style={styles.backButton}
+          style={[styles.backButton, { top: insets.top + 8 }]}
           onPress={() => navigation.goBack()}
         >
           <Text style={styles.backButtonText}>‹</Text>
@@ -132,7 +139,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         ) : (
           <Text style={styles.coverEmoji}>🥞</Text>
         )}
-        <View style={styles.coverHeart}>
+        <View style={[styles.coverHeart, { top: insets.top + 8 }]}>
           <Text style={styles.heart}>♡</Text>
         </View>
       </View>

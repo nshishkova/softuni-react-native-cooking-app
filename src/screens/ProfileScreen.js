@@ -7,12 +7,15 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Ionicons } from "@expo/vector-icons";
 import useAuth from "../contexts/auth-context/useAuth";
 import colors from "../theme/colors";
 
 export default function ProfileScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+
   const { logout, user } = useAuth();
 
   const menuItems = [
@@ -48,7 +51,7 @@ export default function ProfileScreen({ navigation }) {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}
     >
       <Text style={styles.title}>My Profile</Text>
       <Text style={styles.subtitle}>YOUR FOODIE SPACE</Text>
@@ -138,7 +141,6 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
-    paddingTop: 45,
     paddingBottom: 30,
   },
   title: {

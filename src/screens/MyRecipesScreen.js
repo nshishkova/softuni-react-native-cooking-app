@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { FlatList } from "react-native-gesture-handler";
@@ -17,6 +18,8 @@ import SwipeableCard from "../components/SwipeableCard";
 import { getErrorMessage } from "../utils/error.utils";
 
 export default function MyRecipesScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
+
   const [refreshing, setRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -189,7 +192,7 @@ const renderRecipe = ({ item }) => (
   return (
     <FlatList
       style={styles.screen}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 35 }]}
       data={myRecipes}
       renderItem={renderRecipe}
       keyExtractor={(item) => String(item.id)}
@@ -209,7 +212,7 @@ const renderRecipe = ({ item }) => (
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20, paddingTop: 58, paddingBottom: 35 },
+  content: { padding: 20 },
 
   kicker: {
     color: colors.primaryDark,

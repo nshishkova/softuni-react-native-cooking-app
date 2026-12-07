@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ScrollView, TextInput, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
@@ -15,8 +16,10 @@ const items = [
 ];
 
 export default function DiscoverScreen() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}>
       <ScreenHeader title="Discover" subtitle="FIND YOUR NEXT FAVORITE" rightText="♡" />
       <Text style={styles.heading}>What are you craving?</Text>
       <View style={styles.searchBox}><Ionicons name="search-outline" size={18} color={colors.textSecondary} /><TextInput placeholder="Search recipes, ingredients..." placeholderTextColor={colors.textSecondary} style={styles.search} /></View>

@@ -1,16 +1,22 @@
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import colors from "../../theme/colors";
 
 export default function AuthLayout({ eyebrow = "MY FOOD DIARY", title, subtitle, children, footer }) {
+  const insets = useSafeAreaInsets();
+
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -38,7 +44,7 @@ export default function AuthLayout({ eyebrow = "MY FOOD DIARY", title, subtitle,
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 35, paddingBottom: 24, justifyContent: "center" },
+  content: { flexGrow: 1, paddingHorizontal: 22, justifyContent: "center" },
   brand: { alignItems: "center", marginBottom: 28 },
   logo: { width: 58, height: 58, borderRadius: 20, backgroundColor: colors.peachLight, alignItems: "center", justifyContent: "center", marginBottom: 7 },
   brandName: { color: colors.coral, fontSize: 29, fontWeight: "900", letterSpacing: -1 },
