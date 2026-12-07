@@ -217,7 +217,7 @@ There are **8 screens** in total. Home, Discover, Profile, My Recipes, Recipe De
 
 - **What's shown:** recipe cards with a photo, category, name and prep time.
   - **Home:** the 10 newest shared recipes in a horizontal list
-  - **Discover:** all shared recipes, with a search box and category buttons (All, Breakfast, Lunch, Dinner, Dessert, Snacks, Drinks)
+  - **Discover:** all shared recipes, with a search box (searches the recipe names as you type) and category buttons (All, Breakfast, Lunch, Dinner, Dessert, Snacks, Drinks)
   - **My Recipes:** only your recipes, shared and private, with the total count and number of categories
 - **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left to edit or delete it.
 
