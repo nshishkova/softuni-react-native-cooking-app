@@ -8,6 +8,8 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useEffect, useState } from "react";
 import colors from "../theme/colors";
@@ -63,9 +65,16 @@ export default function AddRecipeScreen({ navigation, route }) {
     instructions: "",
   });
 
+  const [isLoadingRecipe, setIsLoadingRecipe] = useState(isEdit);
+  const [loadError, setLoadError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [isSaving, setIsSaving] = useState(false);
+
   useEffect(() => {
     if (isEdit && recipeId) {
       const fetchRecipe = async () => {
+        setIsLoadingRecipe(true);
+        setLoadError(null);
         try {
           const recipe = await recipeApi.getById(recipeId);
           setValues({
@@ -77,11 +86,14 @@ export default function AddRecipeScreen({ navigation, route }) {
           });
         } catch (error) {
           console.error("Failed to fetch recipe:", getErrorMessage(error));
+          setLoadError(getErrorMessage(error));
+        } finally {
+          setIsLoadingRecipe(false);
         }
       };
       fetchRecipe();
     }
-  }, [isEdit, recipeId]);
+  }, [isEdit, recipeId, reloadKey]);
 
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [errors, setErrors] = useState({});
@@ -137,6 +149,7 @@ export default function AddRecipeScreen({ navigation, route }) {
 
     if (hasErrors(validationErrors)) return;
 
+    setIsSaving(true);
     try {
       let imageUrl = values.image_url;
 
@@ -155,10 +168,46 @@ export default function AddRecipeScreen({ navigation, route }) {
 
       console.log("Recipe saved successfully");
       navigation.goBack();
+
+      if (isEdit) {
+        Alert.alert("Recipe updated", `"${values.name.trim()}" was updated successfully.`);
+      } else {
+        Alert.alert("Recipe created", `"${values.name.trim()}" was added successfully.`);
+      }
     } catch (error) {
       console.error("Failed to save recipe:", getErrorMessage(error));
+      Alert.alert("Could not save recipe", getErrorMessage(error));
+    } finally {
+      setIsSaving(false);
     }
   };
+
+  if (isLoadingRecipe || loadError) {
+    return (
+      <View style={styles.screen}>
+        <ScreenHeader title="Edit Recipe" />
+        <View style={styles.stateBox}>
+          {isLoadingRecipe ? (
+            <>
+              <ActivityIndicator size="large" color={colors.coralDark} />
+              <Text style={styles.stateText}>Loading recipe...</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.stateError}>Could not load recipe.</Text>
+              <Text style={styles.stateText}>{loadError}</Text>
+              <Pressable
+                style={styles.retryButton}
+                onPress={() => setReloadKey((prev) => prev + 1)}
+              >
+                <Text style={styles.saveText}>Try again</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -329,10 +378,18 @@ export default function AddRecipeScreen({ navigation, route }) {
           </Pressable>
         </View>
 
-        <Pressable style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveText}>
-            {isEdit ? "Update recipe" : "＋ Create recipe"}
-          </Text>
+        <Pressable
+          style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
+          onPress={handleSave}
+          disabled={isSaving}
+        >
+          {isSaving ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.saveText}>
+              {isEdit ? "Update recipe" : "＋ Create recipe"}
+            </Text>
+          )}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -528,6 +585,39 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 22,
     marginBottom: 20,
+  },
+
+  saveButtonDisabled: {
+    opacity: 0.7,
+  },
+
+  stateBox: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+    gap: 8,
+  },
+
+  stateText: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    textAlign: "center",
+  },
+
+  stateError: {
+    color: "#D9534F",
+    fontSize: 14,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+
+  retryButton: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    borderRadius: 14,
+    backgroundColor: "#E9826B",
   },
 
   saveText: {

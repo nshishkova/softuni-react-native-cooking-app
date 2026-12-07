@@ -5,46 +5,116 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  ActivityIndicator,
+  Alert,
 } from "react-native";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { FlatList } from "react-native-gesture-handler";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
+import { getErrorMessage } from "../utils/error.utils";
 
 export default function MyRecipesScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [myRecipes, setMyRecipes] = useState([]);
 
-  useEffect(() => {
-    refreshHandler();
-  }, []);
+  const fetchRecipes = async () => {
+    setError(null);
+    try {
+      const data = await recipeApi.getAll();
+      setMyRecipes(data);
+    } catch (err) {
+      console.error("Failed to fetch recipes:", getErrorMessage(err));
+      setError(getErrorMessage(err));
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
-      refreshHandler();
+      fetchRecipes();
     }, [])
   );
 
   const refreshHandler = async () => {
     setRefreshing(true);
-    try {
-      const data = await recipeApi.getAll();
-      setMyRecipes(data);
-    } catch (error) {
-      console.error("Failed to fetch recipes:", error);
-    } 
-      setRefreshing(false);
+    await fetchRecipes();
+    setRefreshing(false);
+  };
+
+  const retryHandler = () => {
+    setIsLoading(true);
+    fetchRecipes();
+  };
+
+  // Ask for confirmation before deleting
+  const confirmDeleteHandler = (recipeId) => {
+    const recipeName = myRecipes.find((recipe) => recipe.id === recipeId)?.name;
+
+    Alert.alert(
+      "Delete recipe",
+      recipeName
+        ? `Are you sure you want to delete "${recipeName}"? This cannot be undone.`
+        : "Are you sure you want to delete this recipe? This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => deleteRecipeHandler(recipeId),
+        },
+      ]
+    );
   };
 
   const deleteRecipeHandler = async (recipeId) => {
+    const recipeName = myRecipes.find((recipe) => recipe.id === recipeId)?.name;
+
     try {
       await recipeApi.remove(recipeId);
       setMyRecipes((prevRecipes) => prevRecipes.filter((recipe) => recipe.id !== recipeId)); 
-    } catch (error) {
-      console.error("Failed to delete recipe:", error);
+      Alert.alert(
+        "Recipe deleted",
+        recipeName ? `"${recipeName}" was deleted successfully.` : "The recipe was deleted successfully."
+      );
+    } catch (err) {
+      console.error("Failed to delete recipe:", getErrorMessage(err));
+      Alert.alert("Delete failed", getErrorMessage(err));
     }
+  };
+
+  const renderEmpty = () => {
+    if (isLoading) {
+      return (
+        <View style={styles.stateBox}>
+          <ActivityIndicator size="large" color={colors.coralDark} />
+          <Text style={styles.emptyText}>Loading recipes...</Text>
+        </View>
+      );
+    }
+
+    if (error) {
+      return (
+        <View style={styles.stateBox}>
+          <Text style={styles.errorText}>Could not load recipes.</Text>
+          <Text style={styles.emptyText}>{error}</Text>
+          <Pressable style={styles.retryButton} onPress={retryHandler}>
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    return (
+      <Text style={styles.emptyText}>
+        You haven't added any recipes yet.
+      </Text>
+    );
   };
 
   const renderHeader = () => (
@@ -107,7 +177,7 @@ const renderRecipe = ({ item }) => (
         recipeId: item.id,
       })
     }
-    onDelete={() => deleteRecipeHandler(item.id)}
+    onDelete={() => confirmDeleteHandler(item.id)}
     onEdit={() => navigation.navigate("AddRecipe", { recipeId: item.id, isEdit: true })}
     horizontal
   />
@@ -132,11 +202,7 @@ const renderRecipe = ({ item }) => (
       }
       ListHeaderComponent={renderHeader}
       showsVerticalScrollIndicator={false}
-      ListEmptyComponent={
-        <Text style={styles.emptyText}>
-          You haven't added any recipes yet.
-        </Text>
-      }
+      ListEmptyComponent={renderEmpty}
     />
   );
 }
@@ -230,6 +296,33 @@ const styles = StyleSheet.create({
   addButtonText: {
     color: "#FFFFFF",
     fontSize: 14,
+    fontWeight: "800",
+  },
+
+  stateBox: {
+    alignItems: "center",
+    marginTop: 25,
+    gap: 8,
+  },
+
+  errorText: {
+    color: "#D9534F",
+    fontSize: 14,
+    fontWeight: "800",
+    textAlign: "center",
+  },
+
+  retryButton: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    borderRadius: 14,
+    backgroundColor: "#E9826B",
+  },
+
+  retryText: {
+    color: "#FFFFFF",
+    fontSize: 13,
     fontWeight: "800",
   },
 
