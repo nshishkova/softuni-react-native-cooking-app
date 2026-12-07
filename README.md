@@ -6,7 +6,7 @@ It's a mobile cooking app where people share their favorite recipes. You can bro
 
 ## 📱 Download the APK
 
-**APK (Android):** https://github.com/nshishkova/softuni-react-native-cooking-app/releases/tag/v1.1.0
+**APK (Android):** https://github.com/nshishkova/softuni-react-native-cooking-app/releases/tag/v1.0.0
 
 Also available on Expo: https://expo.dev/accounts/nshishkovas-team/projects/softuni-react-native-cooking-app/builds/8e3aacdc-ae92-48cd-b071-6a183bbaeee7
 
