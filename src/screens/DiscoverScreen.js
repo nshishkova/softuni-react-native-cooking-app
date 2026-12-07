@@ -63,14 +63,12 @@ export default function DiscoverScreen({ navigation }) {
     fetchRecipes();
   };
 
-  // Filter by name/description and by category
+  // Filter by recipe name and by category
   const searchText = search.trim().toLowerCase();
   const filteredRecipes = recipes.filter((recipe) => {
     const matchesCategory = category === ALL || recipe.category === category;
     const matchesSearch =
-      !searchText ||
-      recipe.name?.toLowerCase().includes(searchText) ||
-      recipe.description?.toLowerCase().includes(searchText);
+      !searchText || recipe.name?.toLowerCase().includes(searchText);
 
     return matchesCategory && matchesSearch;
   });
