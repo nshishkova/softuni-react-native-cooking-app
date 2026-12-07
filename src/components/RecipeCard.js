@@ -1,6 +1,7 @@
 import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "../theme/colors";
+import { getImageUri } from "../utils/file.utils";
 import Animated from "react-native-reanimated";
 
 export default function RecipeCard({
@@ -23,7 +24,7 @@ return (
       <View style={[styles.card, horizontal && styles.horizontal]}>
         <View style={styles.imageWrap}>
           <Image
-            source={{ uri: recipe.image_url }}
+            source={{ uri: getImageUri(recipe.image_url) }}
             style={[styles.image, horizontal && styles.horizontalImage]}
           />
 

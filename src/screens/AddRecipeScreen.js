@@ -1,4 +1,4 @@
-import { isLocalFile } from "../utils/file.utils";
+import { isLocalFile, toSafeFileName } from "../utils/file.utils";
 import {
   View,
   Text,
@@ -157,7 +157,7 @@ export default function AddRecipeScreen({ navigation, route }) {
 
       if (isLocalFile(imageUrl)) {
         const file = new File(imageUrl);
-        const fileName = `${values.name}-${Date.now()}.jpg`;
+        const fileName = `${toSafeFileName(values.name)}-${Date.now()}.jpg`;
 
         setIsUploadingImage(true);
         try {

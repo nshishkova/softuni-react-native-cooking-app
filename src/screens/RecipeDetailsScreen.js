@@ -12,6 +12,7 @@ import { getErrorMessage } from "../utils/error.utils";
 import { recipeApi } from "../api";
 import { parseLink } from "../utils/list.utils";
 import colors from "../theme/colors";
+import { getImageUri } from "../utils/file.utils";
 
 const cleanStep = (step) => {
   const text =
@@ -114,7 +115,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         </Pressable> */}
         {recipe.image_url ? (
           <Image
-            source={{ uri: recipe.image_url }}
+            source={{ uri: getImageUri(recipe.image_url) }}
             style={styles.coverImage}
             resizeMode="cover"
           />

@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View, Alert, ActivityIndicat
 import * as ImagePicker from 'expo-image-picker';
 
 import colors from '../theme/colors';
+import { getImageUri } from '../utils/file.utils';
 
 const WHITE = '#FFFFFF';
 
@@ -58,7 +59,7 @@ export default function PhotoPicker({
     if (uri) {
         return (
             <View style={styles.previewContainer}>
-                <Image source={{ uri }} style={styles.preview} />
+                <Image source={{ uri: getImageUri(uri) }} style={styles.preview} />
 
                 {uploading ? (
                     <View style={styles.uploadingOverlay}>
