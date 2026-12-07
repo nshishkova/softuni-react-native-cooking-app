@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Alert } from "react-native";
 import { getErrorMessage } from "../../utils/error.utils";
 
@@ -12,12 +11,9 @@ export default function AuthProvider({
     const [auth, setAuth, isAuthLoaded] = useSecureState("auth",  null);
 
     const register = async (email, password, fullName) => {
-        console.log("Registering with email:", email);
         try {
             const result = await authApi.register(email, password, fullName);
-            
-            console.log("Registration successful:", result);
-            
+
             setAuth(result);
         } catch (error) {
             console.error("Registration failed:", getErrorMessage(error));
@@ -28,7 +24,6 @@ export default function AuthProvider({
     const login = async (email, password) => {
         try {
             const result = await authApi.login(email, password);
-            console.log("Login successful:", result);
             setAuth(result);
         } catch (error) {
             console.error("Login failed:", getErrorMessage(error));

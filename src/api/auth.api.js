@@ -8,8 +8,6 @@ export const register = async (email, password, name) => {
         data: { name },
     });
 
-    console.log(result)
-
     return result.data;
 }
 
@@ -18,9 +16,6 @@ export const login = async (email, password) => {
         email,
         password,
     });
-
-    console.log(result)
-
 
     return result.data;
 }
