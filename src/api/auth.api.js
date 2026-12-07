@@ -1,4 +1,4 @@
-import { auth } from "./api"
+import { auth, getAccessToken } from "./api"
 
 export const register = async (email, password, name) => {
     const result = await auth.post('/signup', {
@@ -18,4 +18,17 @@ export const login = async (email, password) => {
     });
 
     return result.data;
+}
+
+// Ends the session on the server, so its refresh token can no longer be used
+export const logout = async () => {
+    const accessToken = await getAccessToken();
+
+    if (!accessToken) {
+        return;
+    }
+
+    await auth.post('/logout', null, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+    });
 }

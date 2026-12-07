@@ -4,11 +4,25 @@ import { getErrorMessage } from "../../utils/error.utils";
 import { authApi } from "../../api";
 import AuthContext from "./AuthContext";
 import useSecureState from "../../hooks/useSecureState";
+import { useEffect } from "react";
+import { onSessionChange, setSession } from "../../utils/session";
 
 export default function AuthProvider({
     children,
 }) {
     const [auth, setAuth, isAuthLoaded] = useSecureState("auth",  null);
+
+    setSession(auth);
+
+    useEffect(() => {
+        return onSessionChange((session, reason) => {
+            setAuth(session);
+
+            if (reason === "expired") {
+                Alert.alert("Session expired", "Your login has expired. Please log in again.");
+            }
+        });
+    }, [setAuth]);
 
     const register = async (email, password, fullName) => {
         try {
@@ -31,9 +45,14 @@ export default function AuthProvider({
         }
     };
 
-    const logout = () => {
-        // Logout from supabase 
+    const logout = async () => {
+        try {
+            await authApi.logout();
+        } catch (error) {
+            console.error("Logout failed:", getErrorMessage(error));
+        }
 
+        // Clear the local session even if the server request failed
         setAuth(null);
     };
 
@@ -53,8 +72,7 @@ export default function AuthProvider({
         register,
         login,
         logout,
-        isAuthenticated: !!auth,
-        // false while the saved session is being read on app start
+        isAuthenticated: !!auth?.access_token,
         isAuthLoaded,
     }
 

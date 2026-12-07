@@ -32,7 +32,10 @@ export const create = async (recipe) => {
 }
 
 export const update = async (recipeId, recipe) => {
-    const result = await api.put("/recipes", recipe, {
+    // id, created_at and the owner never change when editing
+    const { id, created_at, user_id, ...changes } = recipe;
+
+    const result = await api.patch("/recipes", changes, {
         params: { id: `eq.${recipeId}` },
     });
 
