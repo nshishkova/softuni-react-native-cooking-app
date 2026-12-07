@@ -6,7 +6,10 @@ import {
   Image,
   StyleSheet,
   Pressable,
+  ActivityIndicator,
 } from "react-native";
+import { useState, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../components/ScreenHeader";
@@ -14,30 +17,83 @@ import SectionHeader from "../components/SectionHeader";
 import CategoryCard from "../components/CategoryCard";
 import RecipeCard from "../components/RecipeCard";
 import colors from "../theme/colors";
+import { recipeApi } from "../api";
+import { getErrorMessage } from "../utils/error.utils";
 
-const recipes = [
-  {
-    title: "Grilled Herb Salmon",
-    time: "20 min",
-    rating: "4.8",
-    image: "https://images.unsplash.com/photo-1464917867415-1a1e7a7c7b1d?w=700",
-  },
-  {
-    title: "Creamy Alfredo",
-    time: "15 min",
-    rating: "4.7",
-    image: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=700",
-  },
-  {
-    title: "Fresh Garden Bowl",
-    time: "10 min",
-    rating: "4.9",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700",
-  },
-];
+const LATEST_RECIPES_COUNT = 10;
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const [recipes, setRecipes] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const fetchRecipes = async () => {
+    setError(null);
+    try {
+      const data = await recipeApi.getAll();
+      // Newest first
+      const latest = [...data]
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, LATEST_RECIPES_COUNT);
+      setRecipes(latest);
+    } catch (err) {
+      console.error("Failed to fetch recipes:", getErrorMessage(err));
+      setError(getErrorMessage(err));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Reload every time the user comes back to Home
+  useFocusEffect(
+    useCallback(() => {
+      fetchRecipes();
+    }, [])
+  );
+
+  const retryHandler = () => {
+    setIsLoading(true);
+    fetchRecipes();
+  };
+
+  const renderRecipes = () => {
+    if (isLoading) {
+      return <ActivityIndicator size="large" color={colors.coralDark} style={styles.stateBox} />;
+    }
+
+    if (error) {
+      return (
+        <View style={styles.stateBox}>
+          <Text style={styles.errorText}>Could not load recipes.</Text>
+          <Text style={styles.stateText}>{error}</Text>
+          <Pressable style={styles.retryButton} onPress={retryHandler}>
+            <Text style={styles.addRecipeButtonText}>Try again</Text>
+          </Pressable>
+        </View>
+      );
+    }
+
+    if (!recipes.length) {
+      return <Text style={styles.stateText}>No recipes yet. Add the first one!</Text>;
+    }
+
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.recipeList}
+      >
+        {recipes.map((recipe) => (
+          <RecipeCard
+            key={recipe.id}
+            recipe={recipe}
+            onPress={() => navigation.navigate("RecipeDetails", { recipeId: recipe.id })}
+          />
+        ))}
+      </ScrollView>
+    );
+  };
 
   return (
     <ScrollView
@@ -49,7 +105,8 @@ export default function HomeScreen({ navigation }) {
       <Text style={styles.greeting}>Good morning! ☀️</Text>
       <Text style={styles.prompt}>What would you like to cook today?</Text>
 
-      <View style={styles.searchRow}>
+      {/* TODO: search and filter are not implemented yet */}
+      {/* <View style={styles.searchRow}>
         <View style={styles.searchBox}>
           <Ionicons
             name="search-outline"
@@ -65,7 +122,7 @@ export default function HomeScreen({ navigation }) {
         <Pressable style={styles.filter}>
           <Ionicons name="options-outline" size={21} color={colors.coralDark} />
         </Pressable>
-      </View>
+      </View> */}
 
       <Pressable
         style={styles.addRecipeButton}
@@ -89,7 +146,8 @@ export default function HomeScreen({ navigation }) {
         />
       </View>
 
-      <View style={styles.section}>
+      {/* TODO: make categories clickable and filter recipes by category */}
+      {/* <View style={styles.section}>
         <SectionHeader title="Categories" />
         <View style={styles.categories}>
           <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" />
@@ -97,22 +155,15 @@ export default function HomeScreen({ navigation }) {
           <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} />
           <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} />
         </View>
-      </View>
+      </View> */}
 
       <View style={styles.section}>
-        <SectionHeader title="Popular Recipes" />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.recipeList}
-        >
-          {recipes.map((recipe) => (
-            <RecipeCard key={recipe.title} {...recipe} />
-          ))}
-        </ScrollView>
+        <SectionHeader title="Latest Recipes" />
+        {renderRecipes()}
       </View>
 
-      <View style={styles.section}>
+      {/* TODO: food diary is not implemented yet */}
+      {/* <View style={styles.section}>
         <SectionHeader title="Your food diary" action="Today" />
         <View style={styles.diary}>
           <Text style={styles.diaryTitle}>A lovely start to your day 🌿</Text>
@@ -120,7 +171,7 @@ export default function HomeScreen({ navigation }) {
             Add your meals and keep track of your daily food journey.
           </Text>
         </View>
-      </View>
+      </View> */}
     </ScrollView>
   );
 }
@@ -215,6 +266,15 @@ const styles = StyleSheet.create({
   section: { marginBottom: 21 },
   categories: { flexDirection: "row", gap: 7 },
   recipeList: { gap: 10, paddingRight: 3 },
+  stateBox: { alignItems: "center", paddingVertical: 20, gap: 8 },
+  stateText: { color: colors.textSecondary, fontSize: 12, textAlign: "center" },
+  errorText: { color: "#D9534F", fontSize: 13, fontWeight: "800", textAlign: "center" },
+  retryButton: {
+    backgroundColor: colors.coral,
+    borderRadius: 14,
+    paddingVertical: 9,
+    paddingHorizontal: 20,
+  },
   diary: {
     padding: 15,
     borderRadius: 18,

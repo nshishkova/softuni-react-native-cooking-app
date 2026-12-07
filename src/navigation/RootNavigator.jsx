@@ -1,5 +1,6 @@
 import { createStackNavigator } from "@react-navigation/stack";
-import MyRecipesScreen from "../screens/MyRecipesScreen";
+// MyRecipes is now a tab in HomeNavigator
+// import MyRecipesScreen from "../screens/MyRecipesScreen";
 import RecipeDetailsScreen from "../screens/RecipeDetailsScreen";
 
 import AuthNavigator from "./AuthNavigator";
@@ -26,14 +27,15 @@ export default function RootNavigator() {
               title: "Add Recipe",
             }}
           />
-          <Stack.Screen
+          {/* MyRecipes is now a tab in HomeNavigator */}
+          {/* <Stack.Screen
             name="MyRecipes"
             component={MyRecipesScreen}
             options={{
               headerShown: true,
               title: "My Recipes",
             }}
-          />
+          /> */}
 
           <Stack.Screen
             name="RecipeDetails"

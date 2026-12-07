@@ -1,15 +1,17 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
-import DiscoverScreen from "../screens/DiscoverScreen";
-import MealPlannerScreen from "../screens/MealPlannerScreen";
-import ShoppingListScreen from "../screens/ShoppingListScreen";
+import MyRecipesScreen from "../screens/MyRecipesScreen";
+// TODO: enable these tabs when the screens use real data
+// import DiscoverScreen from "../screens/DiscoverScreen";
+// import MealPlannerScreen from "../screens/MealPlannerScreen";
+// import ShoppingListScreen from "../screens/ShoppingListScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import Icon from "react-native-vector-icons/MaterialIcons";
 
 const Stack = createBottomTabNavigator();
 
 export default function HomeNavigator() {
-    
+
     return (
         <Stack.Navigator screenOptions={{ headerShown: false }}>
              <Stack.Screen
@@ -23,6 +25,17 @@ export default function HomeNavigator() {
                     }}
                   />
                   <Stack.Screen
+                    name="MyRecipes"
+                    component={MyRecipesScreen}
+                    options={{
+                      title: "My Recipes",
+                      tabBarIcon: ({ color, size }) => (
+                        <Icon name="menu-book" color={color} size={size} />
+                      ),
+                    }}
+                  />
+                  {/* TODO: enable when Discover uses real data (search, categories) */}
+                  {/* <Stack.Screen
                     name="Discover"
                     component={DiscoverScreen}
                     options={{
@@ -30,7 +43,8 @@ export default function HomeNavigator() {
                         <Icon name="search" color={color} size={size} />
                       ),
                     }}
-                  />
+                  /> */}
+                  {/* TODO: enable when the meal planner is implemented */}
                   {/* <Stack.Screen
                     name="MealPlanner"
                     component={MealPlannerScreen}
@@ -40,6 +54,7 @@ export default function HomeNavigator() {
                       ),
                     }}
                   /> */}
+                  {/* TODO: enable when the shopping list is implemented */}
                   {/* <Stack.Screen
                     name="ShoppingList"
                     component={ShoppingListScreen}

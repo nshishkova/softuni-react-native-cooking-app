@@ -120,6 +120,11 @@ export default function MyRecipesScreen({ navigation }) {
     );
   };
 
+  // Number of different categories in the user's recipes
+  const categoriesCount = new Set(
+    myRecipes.map((recipe) => recipe.category).filter(Boolean)
+  ).size;
+
   const renderHeader = () => (
     <>
       <Text style={styles.kicker}>YOUR PERSONAL COLLECTION</Text>
@@ -147,24 +152,26 @@ export default function MyRecipesScreen({ navigation }) {
           <Text style={styles.summaryLabel}>My recipes</Text>
         </View>
 
-        <View style={styles.separator} />
+        {/* TODO: show when favorites are implemented */}
+        {/* <View style={styles.separator} />
 
         <View>
           <Text style={styles.summaryNumber}>08</Text>
           <Text style={styles.summaryLabel}>Favorites</Text>
-        </View>
+        </View> */}
 
         <View style={styles.separator} />
 
         <View>
-          <Text style={styles.summaryNumber}>05</Text>
+          <Text style={styles.summaryNumber}>{categoriesCount}</Text>
           <Text style={styles.summaryLabel}>Categories</Text>
         </View>
       </View>
 
       <View style={styles.tabs}>
         <Text style={styles.activeTab}>My recipes</Text>
-        <Text style={styles.tab}>Favorites</Text>
+        {/* TODO: show when favorites are implemented */}
+        {/* <Text style={styles.tab}>Favorites</Text> */}
       </View>
     </>
   );
@@ -192,7 +199,7 @@ const renderRecipe = ({ item }) => (
   return (
     <FlatList
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 35 }]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: 35 }]}
       data={myRecipes}
       renderItem={renderRecipe}
       keyExtractor={(item) => String(item.id)}

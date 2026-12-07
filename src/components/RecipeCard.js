@@ -27,11 +27,12 @@ return (
             style={[styles.image, horizontal && styles.horizontalImage]}
           />
 
-          {!horizontal && (
+          {/* TODO: favorites are not implemented yet */}
+          {/* {!horizontal && (
             <View style={styles.favorite}>
               <Ionicons name="heart-outline" size={17} color={colors.text} />
             </View>
-          )}
+          )} */}
         </View>
 
         <View style={styles.info}>
@@ -48,9 +49,10 @@ return (
           <View style={styles.meta}>
             <Text style={styles.metaText}>
               <Ionicons name="time-outline" size={12} />{" "}
-              {recipe.time || recipe.prep_time}
+              {recipe.time || (recipe.prep_time ? `${recipe.prep_time} min` : "")}
             </Text>
-            <Text style={styles.rating}>★ {recipe.rating}</Text>
+            {/* TODO: show when recipes have a rating */}
+            {/* <Text style={styles.rating}>★ {recipe.rating}</Text> */}
           </View>
         </View>
       </View>

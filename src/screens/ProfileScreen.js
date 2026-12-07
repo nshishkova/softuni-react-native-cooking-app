@@ -25,11 +25,12 @@ export default function ProfileScreen({ navigation }) {
       subtitle: "Your personal collection",
       screen: "MyRecipes",
     },
-    {
-      icon: "heart-outline",
-      title: "Favorites",
-      subtitle: "Your saved recipes",
-    },
+    // TODO: enable when favorites are implemented
+    // {
+    //   icon: "heart-outline",
+    //   title: "Favorites",
+    //   subtitle: "Your saved recipes",
+    // },
     // {
     //   icon: "settings-outline",
     //   title: "Settings",
@@ -71,7 +72,8 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.label}>Recipes</Text>
         </View>
 
-        <View style={styles.stat}>
+        {/* TODO: show when favorites and meal plans are implemented */}
+        {/* <View style={styles.stat}>
           <Text style={styles.number}>{user?.favoritesCount || 0}</Text>
           <Text style={styles.label}>Favorites</Text>
         </View>
@@ -79,7 +81,7 @@ export default function ProfileScreen({ navigation }) {
         <View style={styles.stat}>
           <Text style={styles.number}>{user?.mealPlansCount || 0}</Text>
           <Text style={styles.label}>Meal plans</Text>
-        </View>
+        </View> */}
       </View>
 
       <Text style={styles.sectionTitle}>My Account</Text>

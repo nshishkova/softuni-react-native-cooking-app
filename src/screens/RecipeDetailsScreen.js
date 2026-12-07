@@ -139,9 +139,10 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         ) : (
           <Text style={styles.coverEmoji}>🥞</Text>
         )}
-        <View style={[styles.coverHeart, { top: insets.top + 8 }]}>
+        {/* TODO: favorites are not implemented yet */}
+        {/* <View style={[styles.coverHeart, { top: insets.top + 8 }]}>
           <Text style={styles.heart}>♡</Text>
-        </View>
+        </View> */}
       </View>
       <View style={styles.body}>
         {recipe.category ? (
@@ -164,11 +165,12 @@ export default function RecipeDetailsScreen({ route, navigation }) {
             <Text style={styles.statValue}>{recipe?.servings}</Text>
             <Text style={styles.statLabel}>Servings</Text>
           </View>
-          <View style={styles.stat}>
+          {/* TODO: show when recipes have a rating */}
+          {/* <View style={styles.stat}>
             <Text style={styles.statEmoji}>★</Text>
             <Text style={styles.statValue}>{recipe?.rating}</Text>
             <Text style={styles.statLabel}>Rating</Text>
-          </View>
+          </View> */}
         </View>
         <Text style={styles.section}>
           Ingredients{" "}
@@ -200,6 +202,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
           </View>
         ))}
 
+{/* TODO: enable when the meal planner is implemented */}
 {/* <Pressable
   style={styles.addButton}
   onPress={() => {
