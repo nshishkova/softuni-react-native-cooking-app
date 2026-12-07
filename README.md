@@ -6,7 +6,7 @@ It's a mobile cooking app where people share their favorite recipes. You can bro
 
 ## 📱 Download the APK
 
-**APK (Android):** APK_LINK_HERE
+**APK (Android):** https://expo.dev/accounts/nshishkovas-team/projects/softuni-react-native-cooking-app/builds/8e3aacdc-ae92-48cd-b071-6a183bbaeee7
 
 Download the file on an Android phone, open it and allow installing apps from unknown sources if the phone asks.
 
@@ -111,8 +111,8 @@ Other useful commands:
 The APK is built with EAS. `.env.local` is not uploaded to EAS, so the two Supabase values are saved as EAS environment variables for the `preview` profile:
 
 ```bash
-npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value "your_url" --visibility plaintext
-npx eas-cli env:create --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value "your_key" --visibility plaintext
+npx eas-cli env:set --environment preview --name EXPO_PUBLIC_SUPABASE_URL --value "your_url" --visibility plaintext
+npx eas-cli env:set --environment preview --name EXPO_PUBLIC_SUPABASE_KEY --value "your_key" --visibility plaintext
 npx eas-cli build -p android --profile preview
 ```
 
