@@ -28,7 +28,7 @@ export default function ProfileScreen({ navigation }) {
     useCallback(() => {
       const fetchCount = async () => {
         try {
-          const recipes = await recipeApi.getAll();
+          const recipes = await recipeApi.getByUser(user.id);
           setRecipesCount(recipes.length);
         } catch (error) {
           console.error("Failed to fetch recipes count:", getErrorMessage(error));
@@ -37,7 +37,7 @@ export default function ProfileScreen({ navigation }) {
       };
 
       fetchCount();
-    }, [])
+    }, [user?.id])
   );
 
   const menuItems = [

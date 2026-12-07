@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../components/ScreenHeader";
 import SectionHeader from "../components/SectionHeader";
-import CategoryCard from "../components/CategoryCard";
+//import CategoryCard from "../components/CategoryCard";
 import RecipeCard from "../components/RecipeCard";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
@@ -49,12 +49,9 @@ export default function HomeScreen({ navigation }) {
   const fetchRecipes = async () => {
     setError(null);
     try {
-      const data = await recipeApi.getAll();
-      // Newest first
-      const latest = [...data]
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-        .slice(0, LATEST_RECIPES_COUNT);
-      setRecipes(latest);
+      // Only recipes shared with the community, newest first
+      const data = await recipeApi.getShared(LATEST_RECIPES_COUNT);
+      setRecipes(data);
     } catch (err) {
       console.error("Failed to fetch recipes:", getErrorMessage(err));
       setError(getErrorMessage(err));
@@ -93,7 +90,7 @@ export default function HomeScreen({ navigation }) {
     }
 
     if (!recipes.length) {
-      return <Text style={styles.stateText}>No recipes yet. Add the first one!</Text>;
+      return <Text style={styles.stateText}>No shared recipes yet. Add the first one!</Text>;
     }
 
     return (

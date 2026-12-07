@@ -16,6 +16,7 @@ import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
 import { getErrorMessage } from "../utils/error.utils";
+import useAuth from "../contexts/auth-context/useAuth";
 
 export default function MyRecipesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -24,11 +25,13 @@ export default function MyRecipesScreen({ navigation }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [myRecipes, setMyRecipes] = useState([]);
+  const { user } = useAuth();
 
   const fetchRecipes = async () => {
     setError(null);
     try {
-      const data = await recipeApi.getAll();
+      // Only the recipes of the logged in user (shared and private)
+      const data = await recipeApi.getByUser(user.id);
       setMyRecipes(data);
     } catch (err) {
       console.error("Failed to fetch recipes:", getErrorMessage(err));
@@ -41,7 +44,7 @@ export default function MyRecipesScreen({ navigation }) {
   useFocusEffect(
     useCallback(() => {
       fetchRecipes();
-    }, [])
+    }, [user?.id])
   );
 
   const refreshHandler = async () => {
@@ -199,7 +202,7 @@ const renderRecipe = ({ item }) => (
   return (
     <FlatList
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: 35 }]}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 35 }]}
       data={myRecipes}
       renderItem={renderRecipe}
       keyExtractor={(item) => String(item.id)}

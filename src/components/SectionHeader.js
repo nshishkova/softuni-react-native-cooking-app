@@ -2,11 +2,13 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import colors from '../theme/colors';
 
-export default function SectionHeader({ title, action = 'See all' }) {
+export default function SectionHeader({ title, 
+  //action = 'See all' 
+}) {
   return (
     <View style={styles.row}>
       <Text style={styles.title}>{title}</Text>
-      {!!action && <Text style={styles.action}>{action}</Text>}
+      {/*{!!action && <Text style={styles.action}>{action}</Text>}*/}
     </View>
   );
 }
