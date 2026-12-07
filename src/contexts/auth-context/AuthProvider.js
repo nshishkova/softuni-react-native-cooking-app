@@ -42,8 +42,19 @@ export default function AuthProvider({
         setAuth(null);
     };
 
+    const authUser = auth?.user ?? (auth?.email ? auth : null);
+
+    const user = authUser
+        ? {
+            id: authUser.id,
+            email: authUser.email,
+            name: authUser.user_metadata?.name
+        }
+        : null;
+
     const value = {
         auth,
+        user,
         register,
         login,
         logout,

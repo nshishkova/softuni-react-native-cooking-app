@@ -4,7 +4,8 @@ export const register = async (email, password, name) => {
     const result = await auth.post('/signup', {
         email,
         password,
-        displayName: name,
+        // Supabase stores extra user fields in user_metadata via "data"
+        data: { name },
     });
 
     console.log(result)

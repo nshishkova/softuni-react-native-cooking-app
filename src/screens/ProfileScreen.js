@@ -7,16 +7,38 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
+import { useState, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Ionicons } from "@expo/vector-icons";
 import useAuth from "../contexts/auth-context/useAuth";
 import colors from "../theme/colors";
+import { recipeApi } from "../api";
+import { getErrorMessage } from "../utils/error.utils";
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const { logout, user } = useAuth();
+  const [recipesCount, setRecipesCount] = useState(null);
+
+  // Refresh the recipes count every time the profile is opened
+  useFocusEffect(
+    useCallback(() => {
+      const fetchCount = async () => {
+        try {
+          const recipes = await recipeApi.getAll();
+          setRecipesCount(recipes.length);
+        } catch (error) {
+          console.error("Failed to fetch recipes count:", getErrorMessage(error));
+          setRecipesCount(null);
+        }
+      };
+
+      fetchCount();
+    }, [])
+  );
 
   const menuItems = [
     {
@@ -68,7 +90,7 @@ export default function ProfileScreen({ navigation }) {
 
       <View style={styles.stats}>
         <View style={styles.stat}>
-          <Text style={styles.number}>{user?.recipesCount || 0}</Text>
+          <Text style={styles.number}>{recipesCount ?? "–"}</Text>
           <Text style={styles.label}>Recipes</Text>
         </View>
 
