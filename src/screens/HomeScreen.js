@@ -19,11 +19,29 @@ import RecipeCard from "../components/RecipeCard";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
+import useAuth from "../contexts/auth-context/useAuth";
+
+// Greeting depends on the time of day
+const getGreeting = () => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 18) return "Good afternoon";
+  return "Good evening";
+};
+
+const getGreetingEmoji = () => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 18) return "☀️";
+  return "🌙";
+};
 
 const LATEST_RECIPES_COUNT = 10;
 
 export default function HomeScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const [recipes, setRecipes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -102,7 +120,10 @@ export default function HomeScreen({ navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <ScreenHeader />
-      <Text style={styles.greeting}>Good morning! ☀️</Text>
+      <Text style={styles.greeting}>
+        {getGreeting()}
+        {user?.name ? `, ${user.name}` : ""}! {getGreetingEmoji()}
+      </Text>
       <Text style={styles.prompt}>What would you like to cook today?</Text>
 
       {/* TODO: search and filter are not implemented yet */}
