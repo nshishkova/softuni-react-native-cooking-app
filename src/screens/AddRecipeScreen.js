@@ -22,6 +22,8 @@ import { File } from "expo-file-system";
 import ScreenHeader from "../components/ScreenHeader";
 import { parseLink } from "../utils/list.utils";
 import { validateRecipe, hasErrors } from "../utils/validation.utils";
+import useAuth from "../contexts/auth-context/useAuth";
+import { CATEGORIES } from "../constants/categories";
 
 // Reusable form input
 function Field({
@@ -54,6 +56,7 @@ function Field({
 
 export default function AddRecipeScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
   const headerHeight = useHeaderHeight();
 
   const isEdit = !!route?.params?.isEdit;
@@ -75,6 +78,7 @@ export default function AddRecipeScreen({ navigation, route }) {
   const [loadError, setLoadError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   useEffect(() => {
     if (isEdit && recipeId) {
@@ -105,14 +109,7 @@ export default function AddRecipeScreen({ navigation, route }) {
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [errors, setErrors] = useState({});
 
-  const categories = [
-    "Breakfast",
-    "Lunch",
-    "Dinner",
-    "Dessert",
-    "Snacks",
-    "Drinks",
-  ];
+  const categories = CATEGORIES;
 
   const [ingredientInput, setIngredientInput] = useState("");
 
@@ -163,13 +160,19 @@ export default function AddRecipeScreen({ navigation, route }) {
         const file = new File(imageUrl);
         const fileName = `${values.name}-${Date.now()}.jpg`;
 
-        imageUrl = await recipeApi.saveImage(file, fileName);
+        setIsUploadingImage(true);
+        try {
+          imageUrl = await recipeApi.saveImage(file, fileName);
+        } finally {
+          setIsUploadingImage(false);
+        }
       }
 
       if (isEdit) {
         await recipeApi.update(recipeId, { ...values, image_url: imageUrl });
       } else {
-        await recipeApi.create({ ...values, image_url: imageUrl });
+        // Save who created the recipe, so it appears in their "My Recipes"
+        await recipeApi.create({ ...values, image_url: imageUrl, user_id: user.id });
       }
 
       console.log("Recipe saved successfully");
@@ -243,6 +246,7 @@ export default function AddRecipeScreen({ navigation, route }) {
         <PhotoPicker
           uri={values.image_url}
           onChange={(uri) => handleChange("image_url", uri)}
+          uploading={isUploadingImage}
         />
 
         {/* <Field
@@ -390,7 +394,12 @@ export default function AddRecipeScreen({ navigation, route }) {
           disabled={isSaving}
         >
           {isSaving ? (
-            <ActivityIndicator color="#FFFFFF" />
+            <View style={styles.savingRow}>
+              <ActivityIndicator color="#FFFFFF" />
+              <Text style={styles.saveText}>
+                {isUploadingImage ? "Uploading photo..." : "Saving recipe..."}
+              </Text>
+            </View>
           ) : (
             <Text style={styles.saveText}>
               {isEdit ? "Update recipe" : "＋ Create recipe"}
@@ -569,6 +578,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 22,
     marginBottom: 20,
+  },
+
+  savingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
 
   saveButtonDisabled: {

@@ -1,85 +1,94 @@
 import { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View, Alert } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, Alert, ActivityIndicator } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 import colors from '../theme/colors';
 
+const WHITE = '#FFFFFF';
+
 export default function PhotoPicker({
     onChange,
     uri,
+    // true while the photo is being uploaded to the server
+    uploading = false,
 }) {
-    const chooseFromGalleryHandler = async () => {
-        // Implement the logic to choose an image from the gallery
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-        if (permissionResult.granted === false) {
-            Alert.alert("Permission to access gallery is required!");
-            return;
+    const [picking, setPicking] = useState(null);
+
+    const pickImage = async (source) => {
+        setPicking(source);
+
+        try {
+            const permissionResult = source === 'camera'
+                ? await ImagePicker.requestCameraPermissionsAsync()
+                : await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+            if (permissionResult.granted === false) {
+                Alert.alert(`Permission to access ${source} is required!`);
+                return;
+            }
+
+            const options = {
+                mediaTypes: ['images'],
+                allowsEditing: true,
+                aspect: [4, 3],
+                quality: 1,
+            };
+
+            const result = source === 'camera'
+                ? await ImagePicker.launchCameraAsync(options)
+                : await ImagePicker.launchImageLibraryAsync(options);
+
+            if (result.canceled) {
+                return;
+            }
+
+            onChange(result.assets[0].uri);
+        } catch (error) {
+            console.error('Failed to pick image:', error);
+            Alert.alert('Could not open ' + source, 'Please try again.');
+        } finally {
+            setPicking(null);
         }
-
-        let result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 1,
-        });
-
-        console.log(result);
-
-        if (result.canceled) {
-            // handle cancellation
-            return;
-        }
-
-        onChange(result.assets[0].uri);
     };
 
-    const takePhotoHandler = async () => {
-        const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-
-        if (permissionResult.granted === false) {
-            Alert.alert("Permission to access camera is required!");
-            return;
-        }
-
-        let result = await ImagePicker.launchCameraAsync({
-            mediaTypes: ['images'],
-            allowsEditing: true,
-            aspect: [4, 3],
-            quality: 1,
-        });
-
-        console.log(result);
-
-        if (result.canceled) {
-            // handle cancellation
-            return;
-        }
-
-        onChange(result.assets[0].uri);
-    };
+    const chooseFromGalleryHandler = () => pickImage('gallery');
+    const takePhotoHandler = () => pickImage('camera');
 
     if (uri) {
         return (
             <View style={styles.previewContainer}>
                 <Image source={{ uri }} style={styles.preview} />
 
-                <View style={styles.previewActions}>
-                    <TouchableOpacity
-                        style={styles.previewButton}
-                        activeOpacity={0.8}
-                        onPress={chooseFromGalleryHandler}
-                    >
-                        <Text style={styles.previewButtonText}>🔄  Change</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={styles.previewButton}
-                        activeOpacity={0.8}
-                        onPress={() => onChange(null)}
-                    >
-                        <Text style={styles.previewButtonText}>🗑️  Remove</Text>
-                    </TouchableOpacity>
-                </View>
+                {uploading ? (
+                    <View style={styles.uploadingOverlay}>
+                        <ActivityIndicator size="large" color={WHITE} />
+                        <Text style={styles.uploadingText}>Uploading photo...</Text>
+                    </View>
+                ) : (
+                    <View style={styles.previewActions}>
+                        <TouchableOpacity
+                            style={styles.previewButton}
+                            activeOpacity={0.8}
+                            onPress={chooseFromGalleryHandler}
+                            disabled={!!picking}
+                        >
+                            {picking === 'gallery' ? (
+                                <ActivityIndicator size="small" color={colors.coralDark} />
+                            ) : (
+                                <Text style={styles.previewButtonText}>🔄  Change</Text>
+                            )}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.previewButton}
+                            activeOpacity={0.8}
+                            onPress={() => onChange(null)}
+                            disabled={!!picking}
+                        >
+                            <Text style={styles.previewButtonText}>🗑️  Remove</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
             </View>
         );
     }
@@ -95,15 +104,25 @@ export default function PhotoPicker({
                     style={styles.actionButton}
                     activeOpacity={0.8}
                     onPress={takePhotoHandler}
+                    disabled={!!picking}
                 >
-                    <Text style={styles.actionText}>📸  Camera</Text>
+                    {picking === 'camera' ? (
+                        <ActivityIndicator size="small" color={WHITE} />
+                    ) : (
+                        <Text style={styles.actionText}>📸  Camera</Text>
+                    )}
                 </TouchableOpacity>
                 <TouchableOpacity
                     style={[styles.actionButton, styles.actionButtonOutline]}
                     activeOpacity={0.8}
                     onPress={chooseFromGalleryHandler}
+                    disabled={!!picking}
                 >
-                    <Text style={[styles.actionText, styles.actionTextOutline]}>🖼️  Gallery</Text>
+                    {picking === 'gallery' ? (
+                        <ActivityIndicator size="small" color={colors.coralDark} />
+                    ) : (
+                        <Text style={[styles.actionText, styles.actionTextOutline]}>🖼️  Gallery</Text>
+                    )}
                 </TouchableOpacity>
             </View>
         </View>
@@ -115,8 +134,8 @@ const styles = StyleSheet.create({
         borderRadius: 18,
         borderWidth: 2,
         borderStyle: 'dashed',
-        borderColor: colors.primary,
-        backgroundColor: colors.accentSoft,
+        borderColor: colors.coral,
+        backgroundColor: colors.peachLight,
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: 22,
@@ -130,11 +149,11 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 16,
         fontWeight: '700',
-        color: colors.primary,
+        color: colors.coralDark,
     },
     hint: {
         fontSize: 13,
-        color: colors.textMuted,
+        color: colors.textSecondary,
         marginTop: 4,
     },
     actions: {
@@ -143,12 +162,15 @@ const styles = StyleSheet.create({
         marginTop: 16,
     },
     actionButton: {
-        backgroundColor: colors.primary,
+        minWidth: 110,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.coral,
         borderRadius: 12,
         paddingVertical: 10,
         paddingHorizontal: 18,
         borderWidth: 1.5,
-        borderColor: colors.primary,
+        borderColor: colors.coral,
     },
     actionButtonOutline: {
         backgroundColor: colors.surface,
@@ -156,10 +178,10 @@ const styles = StyleSheet.create({
     actionText: {
         fontSize: 14,
         fontWeight: '700',
-        color: colors.white,
+        color: WHITE,
     },
     actionTextOutline: {
-        color: colors.primary,
+        color: colors.coralDark,
     },
     previewContainer: {
         borderRadius: 18,
@@ -178,15 +200,37 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 8,
     },
+    // Solid white buttons with a shadow stay visible on both light and dark photos
     previewButton: {
-        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        minWidth: 90,
+        minHeight: 32,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: WHITE,
         borderRadius: 16,
         paddingVertical: 7,
         paddingHorizontal: 12,
+        shadowColor: '#000000',
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 4,
     },
     previewButtonText: {
         fontSize: 13,
-        fontWeight: '600',
-        color: colors.white,
+        fontWeight: '700',
+        color: colors.text,
+    },
+    uploadingOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0, 0, 0, 0.45)',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+    },
+    uploadingText: {
+        color: WHITE,
+        fontSize: 14,
+        fontWeight: '700',
     },
 });
