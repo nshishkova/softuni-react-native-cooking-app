@@ -38,5 +38,5 @@ export default function useSecureState(key, initialValue) {
         saveState();
     }, [key, state, isLoaded]);
 
-    return [state, setState];
+    return [state, setState, isLoaded];
 }

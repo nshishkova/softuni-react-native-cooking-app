@@ -9,7 +9,7 @@ import useSecureState from "../../hooks/useSecureState";
 export default function AuthProvider({
     children,
 }) {
-    const [auth, setAuth] = useSecureState("auth",  null);
+    const [auth, setAuth, isAuthLoaded] = useSecureState("auth",  null);
 
     const register = async (email, password, fullName) => {
         console.log("Registering with email:", email);
@@ -58,7 +58,9 @@ export default function AuthProvider({
         register,
         login,
         logout,
-        isAuthenticated: !!auth 
+        isAuthenticated: !!auth,
+        // false while the saved session is being read on app start
+        isAuthLoaded,
     }
 
     return (

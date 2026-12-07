@@ -1,4 +1,6 @@
 import { createStackNavigator } from "@react-navigation/stack";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
+import colors from "../theme/colors";
 // MyRecipes is now a tab in HomeNavigator
 // import MyRecipesScreen from "../screens/MyRecipesScreen";
 import RecipeDetailsScreen from "../screens/RecipeDetailsScreen";
@@ -11,7 +13,15 @@ import AddRecipeScreen from "../screens/AddRecipeScreen";
 const Stack = createStackNavigator();
 
 export default function RootNavigator() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAuthLoaded } = useAuth();
+
+  if (!isAuthLoaded) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={colors.coralDark} />
+      </View>
+    );
+  }
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -49,3 +59,12 @@ export default function RootNavigator() {
     </Stack.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
+});

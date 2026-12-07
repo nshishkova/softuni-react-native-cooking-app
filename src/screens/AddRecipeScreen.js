@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   Alert,
+  Switch,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -67,6 +68,7 @@ export default function AddRecipeScreen({ navigation, route }) {
     servings: "",
     ingredients: [],
     instructions: "",
+    is_shared: true,
   });
 
   const [isLoadingRecipe, setIsLoadingRecipe] = useState(isEdit);
@@ -87,6 +89,7 @@ export default function AddRecipeScreen({ navigation, route }) {
             servings: String(recipe.servings ?? ""),
             ingredients: parseLink(recipe.ingredients),
             instructions: parseLink(recipe.instructions).join("\n"),
+            is_shared: recipe.is_shared ?? true,
           });
         } catch (error) {
           console.error("Failed to fetch recipe:", getErrorMessage(error));
@@ -112,7 +115,6 @@ export default function AddRecipeScreen({ navigation, route }) {
   ];
 
   const [ingredientInput, setIngredientInput] = useState("");
-  const [isShared, setIsShared] = useState(true);
 
   // Update form values
   const handleChange = (name, value) => {
@@ -373,14 +375,13 @@ export default function AddRecipeScreen({ navigation, route }) {
             </Text>
           </View>
 
-          <Pressable
-            style={[styles.switch, !isShared && styles.switchOff]}
-            onPress={() => setIsShared((prev) => !prev)}
-          >
-            <View
-              style={[styles.switchKnob, !isShared && styles.switchKnobOff]}
-            />
-          </Pressable>
+          <Switch
+            value={values.is_shared}
+            onValueChange={(value) => handleChange("is_shared", value)}
+            trackColor={{ false: colors.border, true: colors.coral }}
+            thumbColor="#FFFFFF"
+            ios_backgroundColor={colors.border}
+          />
         </View>
 
         <Pressable
@@ -556,31 +557,9 @@ const styles = StyleSheet.create({
   switchTitle: { color: colors.text, fontWeight: "800", fontSize: 13 },
   switchSubtitle: { color: colors.muted, fontSize: 10, marginTop: 4 },
 
-  switch: {
-    width: 43,
-    height: 25,
-    backgroundColor: colors.sage,
-    borderRadius: 15,
-    padding: 3,
-    justifyContent: "center",
-    alignItems: "flex-end",
-  },
 
-  switchOff: {
-    backgroundColor: colors.border,
-    alignItems: "flex-start",
-  },
 
-  switchKnob: {
-    width: 19,
-    height: 19,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
-  },
 
-  switchKnobOff: {
-    alignSelf: "flex-start",
-  },
 
   saveButton: {
     backgroundColor: "#E9826B",
