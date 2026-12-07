@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 10,
-    color: colors.primaryDark,
+    color: colors.coralDark,
     marginTop: 5,
     marginBottom: 25,
   },
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   stats: {
     flexDirection: "row",
     justifyContent: "space-around",
-    backgroundColor: colors.softPink,
+    backgroundColor: colors.pinkSoft,
     padding: 18,
     borderRadius: 16,
     marginBottom: 28,

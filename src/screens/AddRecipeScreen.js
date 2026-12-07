@@ -19,7 +19,6 @@ import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
 import PhotoPicker from "../components/PhotoPicker";
 import { File } from "expo-file-system";
-import ScreenHeader from "../components/ScreenHeader";
 import { parseLink } from "../utils/list.utils";
 import { validateRecipe, hasErrors } from "../utils/validation.utils";
 import useAuth from "../contexts/auth-context/useAuth";
@@ -175,7 +174,6 @@ export default function AddRecipeScreen({ navigation, route }) {
         await recipeApi.create({ ...values, image_url: imageUrl, user_id: user.id });
       }
 
-      console.log("Recipe saved successfully");
       navigation.goBack();
 
       if (isEdit) {
@@ -194,7 +192,6 @@ export default function AddRecipeScreen({ navigation, route }) {
   if (isLoadingRecipe || loadError) {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Edit Recipe" />
         <View style={styles.stateBox}>
           {isLoadingRecipe ? (
             <>
@@ -224,8 +221,6 @@ export default function AddRecipeScreen({ navigation, route }) {
       behavior="padding"
       keyboardVerticalOffset={headerHeight}
     >
-      <ScreenHeader title={isEdit ? "Edit Recipe" : "Add New Recipe"} />
-
       <ScrollView
         style={styles.screen}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}
@@ -234,7 +229,7 @@ export default function AddRecipeScreen({ navigation, route }) {
         <Text style={styles.kicker}>SHARE SOMETHING DELICIOUS</Text>
 
         <Text style={styles.title}>
-          Create a recipe <Text>🍒</Text>
+          {isEdit ? "Edit your recipe" : "Create a recipe"} <Text>🍒</Text>
         </Text>
 
         <Text style={styles.subtitle}>
@@ -416,7 +411,7 @@ const styles = StyleSheet.create({
   content: { padding: 20 },
 
   kicker: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 1.2,
@@ -430,7 +425,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 13,
     marginTop: 6,
     marginBottom: 23,
@@ -449,15 +444,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderColor: colors.primary,
-    backgroundColor: colors.softPink,
+    borderColor: colors.coral,
+    backgroundColor: colors.pinkSoft,
     alignItems: "center",
     justifyContent: "center",
   },
 
   uploadEmoji: { fontSize: 30, marginBottom: 7 },
   uploadTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
-  uploadHint: { color: colors.muted, fontSize: 11, marginTop: 5 },
+  uploadHint: { color: colors.textSecondary, fontSize: 11, marginTop: 5 },
 
   fieldWrap: { marginTop: 4 },
 
@@ -507,7 +502,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
-  chevron: { color: colors.primaryDark, fontSize: 20 },
+  chevron: { color: colors.coralDark, fontSize: 20 },
 
   twoColumns: { flexDirection: "row", gap: 12 },
   half: { flex: 1 },
@@ -525,7 +520,7 @@ const styles = StyleSheet.create({
   },
 
   addLineText: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 12,
     fontWeight: "800",
   },
@@ -548,13 +543,13 @@ const styles = StyleSheet.create({
   },
 
   removeIngredient: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 15,
     paddingHorizontal: 5,
   },
 
   switchRow: {
-    backgroundColor: colors.softGreen,
+    backgroundColor: colors.greenSoft,
     borderRadius: 16,
     padding: 15,
     flexDirection: "row",
@@ -564,7 +559,7 @@ const styles = StyleSheet.create({
   },
 
   switchTitle: { color: colors.text, fontWeight: "800", fontSize: 13 },
-  switchSubtitle: { color: colors.muted, fontSize: 10, marginTop: 4 },
+  switchSubtitle: { color: colors.textSecondary, fontSize: 10, marginTop: 4 },
 
 
 

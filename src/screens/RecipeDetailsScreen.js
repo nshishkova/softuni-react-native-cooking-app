@@ -10,26 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useEffect } from "react";
 import { getErrorMessage } from "../utils/error.utils";
 import { recipeApi } from "../api";
+import { parseLink } from "../utils/list.utils";
 import colors from "../theme/colors";
-
-const parseList = (value) => {
-  if (!value) return [];
-
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value);
-
-      if (Array.isArray(parsed)) {
-        return parsed.flat(Infinity);
-      }
-    } catch {
-    }
-
-    return value.split("\n").filter(Boolean);
-  }
-
-  return Array.isArray(value) ? value.flat(Infinity) : [];
-};
 
 const cleanStep = (step) => {
   const text =
@@ -60,7 +42,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
       setError(null);
 
       try {
-        const data = await recipeApi.getOne(recipeId);
+        const data = await recipeApi.getById(recipeId);
         if (!isActive) return;
         if (data) {
           setRecipe(data);
@@ -111,9 +93,9 @@ export default function RecipeDetailsScreen({ route, navigation }) {
     );
   }
 
-  const ingredients = parseList(recipe.ingredients);
+  const ingredients = parseLink(recipe.ingredients);
 
-  const instructions = parseList(recipe.instructions);
+  const instructions = parseLink(recipe.instructions);
 
   return (
     <ScrollView
@@ -259,7 +241,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heart: { color: colors.primaryDark, fontSize: 26 },
+  heart: { color: colors.coralDark, fontSize: 26 },
   body: {
     padding: 22,
     paddingBottom: 40,
@@ -269,14 +251,14 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
   },
   category: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 1.1,
   },
   title: { color: colors.text, fontSize: 27, fontWeight: "900", marginTop: 8 },
   description: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 20,
     marginTop: 9,
@@ -292,14 +274,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   stat: { alignItems: "center" },
-  statEmoji: { fontSize: 19, color: colors.primaryDark },
+  statEmoji: { fontSize: 19, color: colors.coralDark },
   statValue: {
     color: colors.text,
     fontWeight: "900",
     fontSize: 13,
     marginTop: 5,
   },
-  statLabel: { color: colors.muted, fontSize: 10, marginTop: 2 },
+  statLabel: { color: colors.textSecondary, fontSize: 10, marginTop: 2 },
   section: {
     color: colors.text,
     fontSize: 19,
@@ -307,7 +289,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 13,
   },
-  small: { color: colors.muted, fontSize: 11, fontWeight: "500" },
+  small: { color: colors.textSecondary, fontSize: 11, fontWeight: "500" },
   ingredient: {
     flexDirection: "row",
     alignItems: "center",
@@ -325,12 +307,12 @@ const styles = StyleSheet.create({
   ingredientText: { color: colors.text, fontSize: 13 },
   step: { flexDirection: "row", paddingVertical: 12 },
   stepNumber: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontWeight: "900",
     fontSize: 14,
     marginRight: 14,
   },
-  stepText: { color: colors.muted, fontSize: 13, lineHeight: 19, flex: 1 },
+  stepText: { color: colors.textSecondary, fontSize: 13, lineHeight: 19, flex: 1 },
 addButton: {
   backgroundColor: "#C96F55",
   borderRadius: 16,

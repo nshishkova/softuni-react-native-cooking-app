@@ -28,11 +28,11 @@ export default function ScreenHeader({ title = 'Foodie', subtitle = 'MY FOOD DIA
         <Pressable onPress={onRightPress} style={styles.action}>
           <Text style={styles.actionText}>{rightText}</Text>
         </Pressable>
-      ) : (
-        <View style={styles.notification}>
-          <Ionicons name="notifications-outline" size={20} color={colors.coralDark} />
-        </View>
-      )}
+      ) : null}
+      {/* TODO: show when notifications are implemented */}
+      {/* <View style={styles.notification}>
+        <Ionicons name="notifications-outline" size={20} color={colors.coralDark} />
+      </View> */}
     </View>
   );
 }

@@ -17,6 +17,7 @@ import { recipeApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
 import { getErrorMessage } from "../utils/error.utils";
 import useAuth from "../contexts/auth-context/useAuth";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function MyRecipesScreen({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -176,6 +177,15 @@ export default function MyRecipesScreen({ navigation }) {
         {/* TODO: show when favorites are implemented */}
         {/* <Text style={styles.tab}>Favorites</Text> */}
       </View>
+
+      {myRecipes.length > 0 ? (
+        <View style={styles.swipeHint}>
+          <Ionicons name="hand-left-outline" size={14} color={colors.coralDark} />
+          <Text style={styles.swipeHintText}>
+            Swipe a recipe to the left to edit or delete it
+          </Text>
+        </View>
+      ) : null}
     </>
   );
 
@@ -225,7 +235,7 @@ const styles = StyleSheet.create({
   content: { padding: 20 },
 
   kicker: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 10,
     fontWeight: "900",
     letterSpacing: 1.1,
@@ -239,7 +249,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 6,
@@ -247,7 +257,7 @@ const styles = StyleSheet.create({
   },
 
   summary: {
-    backgroundColor: colors.softPink,
+    backgroundColor: colors.pinkSoft,
     borderRadius: 18,
     padding: 17,
     flexDirection: "row",
@@ -263,7 +273,7 @@ const styles = StyleSheet.create({
   },
 
   summaryLabel: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 10,
     marginTop: 4,
   },
@@ -282,17 +292,17 @@ const styles = StyleSheet.create({
   },
 
   activeTab: {
-    color: colors.primaryDark,
+    color: colors.coralDark,
     fontSize: 13,
     fontWeight: "900",
     paddingBottom: 11,
     borderBottomWidth: 2,
-    borderColor: colors.primary,
+    borderColor: colors.coral,
     marginRight: 25,
   },
 
   tab: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 13,
     fontWeight: "700",
     paddingBottom: 11,
@@ -339,8 +349,26 @@ const styles = StyleSheet.create({
     fontWeight: "800",
   },
 
+  swipeHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.peachLight,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: -8,
+    marginBottom: 14,
+  },
+
+  swipeHintText: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+
   emptyText: {
-    color: colors.muted,
+    color: colors.textSecondary,
     fontSize: 13,
     textAlign: "center",
     marginTop: 25,

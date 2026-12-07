@@ -31,10 +31,11 @@ export default function RootNavigator() {
           <Stack.Screen
             name="AddRecipe"
             component={AddRecipeScreen}
-            options={{
+            options={({ route }) => ({
               headerShown: true,
-              title: "Add Recipe",
-            }}
+              // The same screen is used for adding and editing
+              title: route.params?.isEdit ? "Edit Recipe" : "Add Recipe",
+            })}
           />
           {/* Opened from the Profile screen */}
           <Stack.Screen
