@@ -338,7 +338,7 @@ Besides normal text fields, the recipe form uses:
 ## 11. Error & Edge Case Handling
 
 - **Authentication errors:** the forms are checked before anything is sent. If Supabase says no (for example, wrong password or the email is already used), the message is shown in a pop-up. While login or register is running, the button shows a spinner. If the login can't be renewed, the user is logged out with a message.
-- **Network or data errors:** every screen that loads data shows a loading spinner. If a request fails, the screen shows *"Could not load recipes."* with the reason and a **Try again** button, instead of a broken screen. If saving or deleting fails, a pop-up explains why and the form keeps your data. The save button is disabled while saving, so a recipe can't be saved twice.
+- **Network or data errors:** every screen that loads data shows a loading spinner or a loading message. If a request fails, the screen shows *"Could not load recipes."* with the reason and a **Try again** button, instead of a broken screen. If saving or deleting fails, a pop-up explains why and the form keeps your data. The save button is disabled while saving, so a recipe can't be saved twice.
 - **Empty or missing data:** there are messages for *"You haven't added any recipes yet."*, *"No shared recipes yet."*, *"No recipes match your search."* and *"Recipe not found"*. Recipes without a category simply don't show one.
 
 ---
