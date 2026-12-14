@@ -5,15 +5,15 @@ import DiscoverScreen from "../screens/DiscoverScreen";
 // import MealPlannerScreen from "../screens/MealPlannerScreen";
 // import ShoppingListScreen from "../screens/ShoppingListScreen";
 import ProfileScreen from "../screens/ProfileScreen";
-import Icon from "react-native-vector-icons/MaterialIcons";
+import { MaterialIcons as Icon } from "@expo/vector-icons";
 
-const Stack = createBottomTabNavigator();
+const Tab = createBottomTabNavigator();
 
 export default function HomeNavigator() {
 
     return (
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-             <Stack.Screen
+        <Tab.Navigator screenOptions={{ headerShown: false }}>
+             <Tab.Screen
                     name="Home"
                     component={HomeScreen}
                     options={{
@@ -23,7 +23,7 @@ export default function HomeNavigator() {
                       ),
                     }}
                   />
-                  <Stack.Screen
+                  <Tab.Screen
                     name="Discover"
                     component={DiscoverScreen}
                     options={{
@@ -33,7 +33,7 @@ export default function HomeNavigator() {
                     }}
                   />
                   {/* TODO: enable when the meal planner is implemented */}
-                  {/* <Stack.Screen
+                  {/* <Tab.Screen
                     name="MealPlanner"
                     component={MealPlannerScreen}
                     options={{
@@ -43,7 +43,7 @@ export default function HomeNavigator() {
                     }}
                   /> */}
                   {/* TODO: enable when the shopping list is implemented */}
-                  {/* <Stack.Screen
+                  {/* <Tab.Screen
                     name="ShoppingList"
                     component={ShoppingListScreen}
                     options={{
@@ -52,7 +52,7 @@ export default function HomeNavigator() {
                       ),
                     }}
                   /> */}
-                  <Stack.Screen
+                  <Tab.Screen
                     name="Profile"
                     component={ProfileScreen}
                     options={{
@@ -61,6 +61,6 @@ export default function HomeNavigator() {
                       ),
                     }}
                   />
-        </Stack.Navigator>
+        </Tab.Navigator>
     );
 }
