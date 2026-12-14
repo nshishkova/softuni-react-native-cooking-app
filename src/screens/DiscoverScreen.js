@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -22,7 +22,7 @@ import { CATEGORIES, CATEGORY_ICONS } from '../constants/categories';
 
 const ALL = 'All';
 
-export default function DiscoverScreen({ navigation }) {
+export default function DiscoverScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
 
   const [recipes, setRecipes] = useState([]);
@@ -31,6 +31,14 @@ export default function DiscoverScreen({ navigation }) {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(ALL);
+
+  // Search text or category sent from the Home screen
+  useEffect(() => {
+    if (!route.params) return;
+
+    setSearch(route.params.search ?? '');
+    setCategory(route.params.category ?? ALL);
+  }, [route.params]);
 
   const fetchRecipes = async () => {
     setError(null);

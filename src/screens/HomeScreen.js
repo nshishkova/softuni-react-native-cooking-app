@@ -14,12 +14,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../components/ScreenHeader";
 import SectionHeader from "../components/SectionHeader";
-//import CategoryCard from "../components/CategoryCard";
+import CategoryCard from "../components/CategoryCard";
 import RecipeCard from "../components/RecipeCard";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
 import useAuth from "../contexts/auth-context/useAuth";
+import { CATEGORIES, CATEGORY_ICONS, CATEGORY_TINTS } from "../constants/categories";
 
 // Greeting depends on the time of day
 const getGreeting = () => {
@@ -45,6 +46,7 @@ export default function HomeScreen({ navigation }) {
   const [recipes, setRecipes] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState("");
 
   const fetchRecipes = async () => {
     setError(null);
@@ -70,6 +72,20 @@ export default function HomeScreen({ navigation }) {
   const retryHandler = () => {
     setIsLoading(true);
     fetchRecipes();
+  };
+
+  // Search and categories open Discover with the filter already set
+  const searchHandler = () => {
+    const text = search.trim();
+
+    if (!text) return;
+
+    navigation.navigate("Discover", { search: text, category: "All" });
+    setSearch("");
+  };
+
+  const categoryHandler = (category) => {
+    navigation.navigate("Discover", { search: "", category });
   };
 
   const renderRecipes = () => {
@@ -115,6 +131,7 @@ export default function HomeScreen({ navigation }) {
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
     >
       <ScreenHeader />
       <Text style={styles.greeting}>
@@ -123,8 +140,7 @@ export default function HomeScreen({ navigation }) {
       </Text>
       <Text style={styles.prompt}>What would you like to cook today?</Text>
 
-      {/* TODO: search and filter are not implemented yet */}
-      {/* <View style={styles.searchRow}>
+      <View style={styles.searchRow}>
         <View style={styles.searchBox}>
           <Ionicons
             name="search-outline"
@@ -135,12 +151,14 @@ export default function HomeScreen({ navigation }) {
             placeholder="Search for recipes..."
             placeholderTextColor={colors.textSecondary}
             style={styles.search}
+            value={search}
+            onChangeText={setSearch}
+            onSubmitEditing={searchHandler}
+            returnKeyType="search"
+            autoCorrect={false}
           />
         </View>
-        <Pressable style={styles.filter}>
-          <Ionicons name="options-outline" size={21} color={colors.coralDark} />
-        </Pressable>
-      </View> */}
+      </View>
 
       <Pressable
         style={styles.addRecipeButton}
@@ -164,16 +182,24 @@ export default function HomeScreen({ navigation }) {
         />
       </View>
 
-      {/* TODO: make categories clickable and filter recipes by category */}
-      {/* <View style={styles.section}>
+      <View style={styles.section}>
         <SectionHeader title="Categories" />
-        <View style={styles.categories}>
-          <CategoryCard icon="🍳" label="Breakfast" tint="#FFF2E4" />
-          <CategoryCard icon="🥗" label="Lunch" tint={colors.greenSoft} />
-          <CategoryCard icon="🍲" label="Dinner" tint={colors.pinkSoft} />
-          <CategoryCard icon="🧁" label="Desserts" tint={colors.lavenderSoft} />
-        </View>
-      </View> */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categories}
+        >
+          {CATEGORIES.map((category) => (
+            <CategoryCard
+              key={category}
+              icon={CATEGORY_ICONS[category]}
+              label={category}
+              tint={CATEGORY_TINTS[category]}
+              onPress={() => categoryHandler(category)}
+            />
+          ))}
+        </ScrollView>
+      </View>
 
       <View style={styles.section}>
         <SectionHeader title="Latest Recipes" />
@@ -225,7 +251,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 14,
   },
-  searchRow: { flexDirection: "row", gap: 9, marginBottom: 16 },
+  searchRow: { marginBottom: 16 },
   searchBox: {
     flex: 1,
     height: 44,
@@ -238,14 +264,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   search: { flex: 1, paddingLeft: 8, color: colors.text, fontSize: 12 },
-  filter: {
-    width: 45,
-    height: 44,
-    borderRadius: 16,
-    backgroundColor: colors.peachLight,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   hero: {
     height: 145,
     borderRadius: 22,

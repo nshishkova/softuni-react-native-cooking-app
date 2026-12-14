@@ -1,18 +1,21 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, Pressable } from 'react-native';
 import colors from '../theme/colors';
 
-export default function CategoryCard({ icon, label, tint = colors.peachLight }) {
+export default function CategoryCard({ icon, label, tint = colors.peachLight, onPress }) {
   return (
-    <View style={[styles.card, { backgroundColor: tint }]}>
+    <Pressable
+      style={({ pressed }) => [styles.card, { backgroundColor: tint }, pressed && styles.pressed]}
+      onPress={onPress}
+    >
       <Text style={styles.icon}>{icon}</Text>
       <Text numberOfLines={1} style={styles.label}>{label}</Text>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, minWidth: 0, borderRadius: 17, paddingVertical: 13, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
+  card: { width: 74, borderRadius: 17, paddingVertical: 13, paddingHorizontal: 3, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.7 },
   icon: { fontSize: 25, marginBottom: 7 },
   label: { color: colors.text, fontSize: 10, fontWeight: '700' },
 });
