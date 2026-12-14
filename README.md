@@ -411,11 +411,14 @@ useEffect(() => {
 recipes   id, created_at, name, description, category, prep_time, servings,
           ingredients (json list), instructions, image_url, is_shared, user_id
 favorites user_id, recipe_id, created_at
+ratings   user_id, recipe_id, stars (1-5), created_at
 ```
 
 `user_id` links each recipe to the person who created it (`auth.users`). If a user is deleted, their recipes are deleted too.
 
 `favorites` saves which recipes each user marked with a heart. A user can save a recipe only once, and when a recipe or a user is deleted, its favorites are deleted too.
+
+`ratings` keeps the stars (1 to 5) each user gave a recipe. Every user has one rating per recipe and can't rate their own recipes. The recipes are loaded together with their ratings (`select=*,ratings(stars,user_id)`), and the app calculates the average.
 
 ## Database Rules (RLS)
 
@@ -426,6 +429,8 @@ favorites user_id, recipe_id, created_at
 | Edit / Delete | Only the owner of the recipe |
 | Upload photo | Logged-in users, into the `recipes` bucket |
 | Favorites (read, add, remove) | Only the user who saved them |
+| Read ratings | Logged-in users, for the recipes they can see |
+| Rate, change or remove a rating | Only the user who gave it, and never on their own recipe |
 
 <details>
 <summary>SQL for the rules</summary>
@@ -474,6 +479,39 @@ with check (user_id = auth.uid());
 create policy "Users can remove own favorites"
 on public.favorites for delete to authenticated
 using (user_id = auth.uid());
+
+create table public.ratings (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  recipe_id uuid not null references public.recipes(id) on delete cascade,
+  stars smallint not null check (stars between 1 and 5),
+  created_at timestamptz not null default now(),
+  primary key (user_id, recipe_id)
+);
+
+alter table public.ratings enable row level security;
+
+create policy "Users can read ratings of visible recipes"
+on public.ratings for select to authenticated
+using (exists (select 1 from public.recipes r where r.id = recipe_id));
+
+create policy "Users can rate other people's recipes"
+on public.ratings for insert to authenticated
+with check (
+  user_id = auth.uid()
+  and exists (select 1 from public.recipes r where r.id = recipe_id and r.user_id <> auth.uid())
+);
+
+create policy "Users can change own ratings"
+on public.ratings for update to authenticated
+using (user_id = auth.uid())
+with check (
+  user_id = auth.uid()
+  and exists (select 1 from public.recipes r where r.id = recipe_id and r.user_id <> auth.uid())
+);
+
+create policy "Users can remove own ratings"
+on public.ratings for delete to authenticated
+using (user_id = auth.uid());
 ```
 
 </details>
@@ -485,7 +523,6 @@ using (user_id = auth.uid());
 These are started in the code (marked with `TODO`) and I want to finish them after the exam:
 
 - Meal planner and shopping list
-- Recipe ratings
 - Forgot password and login with Google / Apple
 
 ---

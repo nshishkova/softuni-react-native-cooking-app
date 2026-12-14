@@ -5,16 +5,21 @@ import {
   StyleSheet,
   Pressable,
   Image,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState, useEffect } from "react";
 import { getErrorMessage } from "../utils/error.utils";
-import { recipeApi } from "../api";
+import { recipeApi, ratingApi } from "../api";
 import { parseLink } from "../utils/list.utils";
 import colors from "../theme/colors";
 import { getImageUri } from "../utils/file.utils";
 import { Ionicons } from "@expo/vector-icons";
 import useFavorites from "../contexts/favorites-context/useFavorites";
+import useAuth from "../contexts/auth-context/useAuth";
+import { getRatingSummary, formatRating } from "../utils/rating.utils";
+
+const STARS = [1, 2, 3, 4, 5];
 
 const cleanStep = (step) => {
   const text =
@@ -32,6 +37,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   const { recipeId } = route.params;
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { user } = useAuth();
 
   const [recipe, setRecipe] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,6 +105,34 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   const ingredients = parseLink(recipe.ingredients);
 
+  const ratings = recipe.ratings ?? [];
+  const rating = getRatingSummary(ratings);
+  const myStars = ratings.find((item) => item.user_id === user.id)?.stars ?? 0;
+  const isOwner = recipe.user_id === user.id;
+
+  // Tap a star to rate, tap the same star again to remove the rating
+  const rateHandler = async (stars) => {
+    const oldRatings = ratings;
+    const otherRatings = ratings.filter((item) => item.user_id !== user.id);
+    const isRemoving = stars === myStars;
+
+    setRecipe((prev) => ({
+      ...prev,
+      ratings: isRemoving ? otherRatings : [...otherRatings, { user_id: user.id, stars }],
+    }));
+
+    try {
+      if (isRemoving) {
+        await ratingApi.remove(user.id, recipe.id);
+      } else {
+        await ratingApi.rate(user.id, recipe.id, stars);
+      }
+    } catch (err) {
+      setRecipe((prev) => ({ ...prev, ratings: oldRatings }));
+      Alert.alert("Could not save your rating", getErrorMessage(err));
+    }
+  };
+
   const instructions = parseLink(recipe.instructions);
 
   return (
@@ -156,13 +190,42 @@ export default function RecipeDetailsScreen({ route, navigation }) {
             <Text style={styles.statValue}>{recipe?.servings}</Text>
             <Text style={styles.statLabel}>Servings</Text>
           </View>
-          {/* TODO: show when recipes have a rating */}
-          {/* <View style={styles.stat}>
+          <View style={styles.stat}>
             <Text style={styles.statEmoji}>★</Text>
-            <Text style={styles.statValue}>{recipe?.rating}</Text>
-            <Text style={styles.statLabel}>Rating</Text>
-          </View> */}
+            <Text style={styles.statValue}>
+              {rating.count ? formatRating(rating.average) : "–"}
+            </Text>
+            <Text style={styles.statLabel}>
+              {rating.count === 0
+                ? "No ratings yet"
+                : rating.count === 1
+                  ? "1 rating"
+                  : `${rating.count} ratings`}
+            </Text>
+          </View>
         </View>
+
+        {!isOwner ? (
+          <View style={styles.rateBox}>
+            <Text style={styles.rateTitle}>
+              {myStars ? "Your rating" : "Rate this recipe"}
+            </Text>
+            <View style={styles.rateStars}>
+              {STARS.map((stars) => (
+                <Pressable key={stars} onPress={() => rateHandler(stars)} hitSlop={6}>
+                  <Ionicons
+                    name={stars <= myStars ? "star" : "star-outline"}
+                    size={30}
+                    color={colors.yellow}
+                  />
+                </Pressable>
+              ))}
+            </View>
+            {myStars ? (
+              <Text style={styles.rateHint}>Tap the same star again to remove your rating</Text>
+            ) : null}
+          </View>
+        ) : null}
         <Text style={styles.section}>
           Ingredients{" "}
           <Text style={styles.small}>({ingredients.length} items)</Text>
@@ -284,6 +347,17 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   stat: { alignItems: "center" },
+  rateBox: {
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderRadius: 18,
+    padding: 15,
+    marginTop: -8,
+    marginBottom: 22,
+  },
+  rateTitle: { color: colors.text, fontSize: 13, fontWeight: "800", marginBottom: 9 },
+  rateStars: { flexDirection: "row", gap: 10 },
+  rateHint: { color: colors.textSecondary, fontSize: 10, marginTop: 8 },
   statEmoji: { fontSize: 19, color: colors.coralDark },
   statValue: {
     color: colors.text,

@@ -4,6 +4,7 @@ import colors from "../theme/colors";
 import { getImageUri } from "../utils/file.utils";
 import Animated from "react-native-reanimated";
 import useFavorites from "../contexts/favorites-context/useFavorites";
+import { getRatingSummary, formatRating } from "../utils/rating.utils";
 
 export default function RecipeCard({
   recipe,
@@ -17,6 +18,7 @@ export default function RecipeCard({
   if (!recipe) return null;
 
   const favorite = isFavorite(recipe.id);
+  const rating = getRatingSummary(recipe.ratings);
 
   const heart = (
     <Pressable
@@ -65,8 +67,11 @@ return (
               <Ionicons name="time-outline" size={12} />{" "}
               {recipe.time || (recipe.prep_time ? `${recipe.prep_time} min` : "")}
             </Text>
-            {/* TODO: show when recipes have a rating */}
-            {/* <Text style={styles.rating}>★ {recipe.rating}</Text> */}
+            {rating.count > 0 ? (
+              <Text style={styles.rating}>★ {formatRating(rating.average)}</Text>
+            ) : (
+              <Text style={styles.noRating}>No ratings</Text>
+            )}
           </View>
         </View>
 
@@ -131,6 +136,7 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   metaText: { color: colors.textSecondary, fontSize: 10 },
+  noRating: { color: colors.textSecondary, fontSize: 9, fontStyle: "italic" },
   rating: {
     color: colors.text,
     backgroundColor: "#FFF5E3",

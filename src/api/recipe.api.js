@@ -1,9 +1,13 @@
 import { api, storage } from "./api"
 
+// Every recipe comes with its ratings, so the app can show the average stars
+export const RECIPE_FIELDS = "*,ratings(stars,user_id)";
+
 // Recipes shared with the community (all users), newest first
 export const getShared = async (limit) => {
     const result = await api.get("/recipes", {
         params: {
+            select: RECIPE_FIELDS,
             is_shared: "eq.true",
             order: "created_at.desc",
             ...(limit ? { limit } : {}),
@@ -17,6 +21,7 @@ export const getShared = async (limit) => {
 export const getByUser = async (userId) => {
     const result = await api.get("/recipes", {
         params: {
+            select: RECIPE_FIELDS,
             user_id: `eq.${userId}`,
             order: "created_at.desc",
         },
@@ -32,8 +37,9 @@ export const create = async (recipe) => {
 }
 
 export const update = async (recipeId, recipe) => {
-    // id, created_at and the owner never change when editing
-    const { id, created_at, user_id, ...changes } = recipe;
+    // id, created_at and the owner never change when editing,
+    // and ratings are saved in their own table
+    const { id, created_at, user_id, ratings, ...changes } = recipe;
 
     const result = await api.patch("/recipes", changes, {
         params: { id: `eq.${recipeId}` },
@@ -44,7 +50,7 @@ export const update = async (recipeId, recipe) => {
 
 export const getById = async (recipeId) => {
     const result = await api.get("/recipes", {
-        params: { id: `eq.${recipeId}` },
+        params: { select: RECIPE_FIELDS, id: `eq.${recipeId}` },
     });
 
     return result.data[0] ?? null;

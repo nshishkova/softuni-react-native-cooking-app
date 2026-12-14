@@ -1,10 +1,11 @@
 import { api } from "./api"
+import { RECIPE_FIELDS } from "./recipe.api"
 
 // Recipes the user saved as favorites, last saved first
 export const getAll = async (userId) => {
     const result = await api.get("/favorites", {
         params: {
-            select: "created_at,recipe:recipes(*)",
+            select: `created_at,recipe:recipes(${RECIPE_FIELDS})`,
             user_id: `eq.${userId}`,
             order: "created_at.desc",
         },
