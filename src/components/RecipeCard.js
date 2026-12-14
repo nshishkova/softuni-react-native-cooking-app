@@ -1,4 +1,4 @@
-import { View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity, Pressable, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "../theme/colors";
 import { getImageUri } from "../utils/file.utils";
@@ -9,6 +9,10 @@ import { getRatingSummary, formatRating } from "../utils/rating.utils";
 export default function RecipeCard({
   recipe,
   onPress,
+  onLongPress,
+  // Meal planner "choose a recipe" mode: a button that adds the recipe
+  onAdd,
+  isAdding = false,
   horizontal = false,
   style,
 }) {
@@ -40,6 +44,8 @@ return (
       style={{ flex: 1 }}
       activeOpacity={0.85}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={350}
     >
       <View style={[styles.card, horizontal && styles.horizontal]}>
         <View style={styles.imageWrap}>
@@ -75,7 +81,17 @@ return (
           </View>
         </View>
 
-        {horizontal && heart}
+        {horizontal && !onAdd && heart}
+
+        {onAdd ? (
+          <Pressable style={styles.addButton} onPress={onAdd} disabled={isAdding} hitSlop={6}>
+            {isAdding ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Text style={styles.addButtonText}>＋ Add</Text>
+            )}
+          </Pressable>
+        ) : null}
       </View>
     </TouchableOpacity>
   </Animated.View>
@@ -112,6 +128,16 @@ const styles = StyleSheet.create({
     marginRight: 6,
     backgroundColor: colors.surfaceSoft,
   },
+  addButton: {
+    minWidth: 62,
+    alignItems: "center",
+    backgroundColor: colors.coral,
+    borderRadius: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginRight: 4,
+  },
+  addButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   horizontal: {
     width: "100%",
     flexDirection: "row",

@@ -142,7 +142,7 @@ Foodie is a pocket recipe book for home cooks. You can keep all your recipes in 
 
 ### Authenticated User
 
-- **Main sections (tabs):** **Home**, **Discover** and **Profile**
+- **Main sections (tabs):** **Home**, **Discover**, **Meal Planner** and **Profile**
 - **Details screens:** **Recipe Details** (opened from Home, Discover or My Recipes) and **My Recipes** (opened from Profile)
 - **Create / Edit / Delete:**
   - Anyone logged in can add a recipe from Home (**Add Your Own Recipe**) or from My Recipes (**Add new recipe**).
@@ -182,13 +182,14 @@ The protected screens are not registered at all when nobody is logged in, so the
 
 ### Main Navigation
 
-The main part of the app is a **Bottom Tab Navigator** with 3 tabs:
+The main part of the app is a **Bottom Tab Navigator** with 4 tabs:
 
 | Tab | What it shows |
 |---|---|
-| **Home** | Greeting, a button to add a recipe and the latest shared recipes |
+| **Home** | Greeting, search, a button to add a recipe, categories, the latest shared recipes and the food diary (today's planned meals) |
 | **Discover** | All shared recipes with search and category filter |
-| **Profile** | Your name, email, number of recipes, My Recipes and Log Out |
+| **Meal Planner** | A week calendar with the meals you planned for each day |
+| **Profile** | Your name, email, number of recipes, favorites and planned meals, My Recipes, Favorites and Log Out |
 
 ### Nested Navigation
 
@@ -203,13 +204,14 @@ RootNavigator (Stack)
     ├── HomeNavigator (Bottom Tabs)
     │   ├── Home
     │   ├── Discover
+    │   ├── Meal Planner
     │   └── Profile
     ├── My Recipes
     ├── Recipe Details
     └── Add / Edit Recipe
 ```
 
-There are **8 screens** in total. Home, Discover, Profile, My Recipes, Recipe Details and Add / Edit Recipe are dynamic: they load their data from Supabase.
+There are **9 screens** in total. Home, Discover, Meal Planner, Profile, My Recipes, Recipe Details and Add / Edit Recipe are dynamic: they load their data from Supabase.
 
 ---
 
@@ -221,7 +223,7 @@ There are **8 screens** in total. Home, Discover, Profile, My Recipes, Recipe De
   - **Home:** the 10 newest shared recipes in a horizontal list
   - **Discover:** all shared recipes, with a search box (searches the recipe names as you type) and category buttons (All, Breakfast, Lunch, Dinner, Dessert, Snacks, Drinks)
   - **My Recipes:** two tabs: **My recipes** (your recipes, shared and private) and **Favorites** (the recipes you saved with the heart), with the count of each
-- **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left for a quick edit or delete.
+- **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left for a quick edit or delete. Hold a card to add the recipe to your meal plan.
 
 ### Details Screen
 
@@ -412,6 +414,7 @@ recipes   id, created_at, name, description, category, prep_time, servings,
           ingredients (json list), instructions, image_url, is_shared, user_id
 favorites user_id, recipe_id, created_at
 ratings   user_id, recipe_id, stars (1-5), created_at
+meal_plans id, user_id, recipe_id, planned_date, meal_type, created_at
 ```
 
 `user_id` links each recipe to the person who created it (`auth.users`). If a user is deleted, their recipes are deleted too.
@@ -419,6 +422,12 @@ ratings   user_id, recipe_id, stars (1-5), created_at
 `favorites` saves which recipes each user marked with a heart. A user can save a recipe only once, and when a recipe or a user is deleted, its favorites are deleted too.
 
 `ratings` keeps the stars (1 to 5) each user gave a recipe. Every user has one rating per recipe and can't rate their own recipes. The recipes are loaded together with their ratings (`select=*,ratings(stars,user_id)`), and the app calculates the average.
+
+`meal_plans` keeps which recipe a user plans to cook on which day and for which meal (Breakfast, Lunch, Dinner or Snack). The **Meal Planner** tab shows them by week, and the **food diary** on Home shows today's meals. There are three ways to plan a meal:
+
+- **Recipe Details → Add to meal plan:** choose the day and the meal. Afterwards the app goes back to the list you came from.
+- **Meal Planner → ＋ Add** next to a meal (for example Lunch): Discover opens in "choose a recipe" mode with a banner on top, and every recipe has a **＋ Add** button that plans it for that day and meal straight away.
+- **Hold a recipe** in Home, Discover or My Recipes: the **Add to meal plan** window opens without opening the recipe.
 
 ## Database Rules (RLS)
 
@@ -431,6 +440,7 @@ ratings   user_id, recipe_id, stars (1-5), created_at
 | Favorites (read, add, remove) | Only the user who saved them |
 | Read ratings | Logged-in users, for the recipes they can see |
 | Rate, change or remove a rating | Only the user who gave it, and never on their own recipe |
+| Meal plans (read, add, remove) | Only the user who planned them, and only with recipes they can see |
 
 <details>
 <summary>SQL for the rules</summary>
@@ -512,6 +522,34 @@ with check (
 create policy "Users can remove own ratings"
 on public.ratings for delete to authenticated
 using (user_id = auth.uid());
+
+create table public.meal_plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  recipe_id uuid not null references public.recipes(id) on delete cascade,
+  planned_date date not null,
+  meal_type text not null check (meal_type in ('Breakfast', 'Lunch', 'Dinner', 'Snack')),
+  created_at timestamptz not null default now()
+);
+
+create index meal_plans_user_date_idx on public.meal_plans (user_id, planned_date);
+
+alter table public.meal_plans enable row level security;
+
+create policy "Users can read own meal plans"
+on public.meal_plans for select to authenticated
+using (user_id = auth.uid());
+
+create policy "Users can plan visible recipes"
+on public.meal_plans for insert to authenticated
+with check (
+  user_id = auth.uid()
+  and exists (select 1 from public.recipes r where r.id = recipe_id)
+);
+
+create policy "Users can remove own meal plans"
+on public.meal_plans for delete to authenticated
+using (user_id = auth.uid());
 ```
 
 </details>
@@ -522,7 +560,7 @@ using (user_id = auth.uid());
 
 These are started in the code (marked with `TODO`) and I want to finish them after the exam:
 
-- Meal planner and shopping list
+- Shopping list
 - Forgot password and login with Google / Apple
 
 ---

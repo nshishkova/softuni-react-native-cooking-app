@@ -14,7 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import useAuth from "../contexts/auth-context/useAuth";
 import colors from "../theme/colors";
-import { recipeApi } from "../api";
+import { recipeApi, mealPlanApi } from "../api";
+import { toDateKey } from "../utils/date.utils";
 import { getErrorMessage } from "../utils/error.utils";
 import useFavorites from "../contexts/favorites-context/useFavorites";
 
@@ -23,6 +24,7 @@ export default function ProfileScreen({ navigation }) {
 
   const { logout, user } = useAuth();
   const [recipesCount, setRecipesCount] = useState(null);
+  const [plannedCount, setPlannedCount] = useState(null);
   const { favoritesCount, refreshFavorites } = useFavorites();
 
   // Refresh the recipes count every time the profile is opened
@@ -30,11 +32,16 @@ export default function ProfileScreen({ navigation }) {
     useCallback(() => {
       const fetchCount = async () => {
         try {
-          const recipes = await recipeApi.getByUser(user.id);
+          const [recipes, planned] = await Promise.all([
+            recipeApi.getByUser(user.id),
+            mealPlanApi.getUpcomingCount(user.id, toDateKey(new Date())),
+          ]);
           setRecipesCount(recipes.length);
+          setPlannedCount(planned);
         } catch (error) {
-          console.error("Failed to fetch recipes count:", getErrorMessage(error));
+          console.error("Failed to fetch profile counts:", getErrorMessage(error));
           setRecipesCount(null);
+          setPlannedCount(null);
         }
       };
 
@@ -105,11 +112,10 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.label}>Favorites</Text>
         </View>
 
-        {/* TODO: show when meal plans are implemented */}
-        {/* <View style={styles.stat}>
-          <Text style={styles.number}>{user?.mealPlansCount || 0}</Text>
-          <Text style={styles.label}>Meal plans</Text>
-        </View> */}
+        <View style={styles.stat}>
+          <Text style={styles.number}>{plannedCount ?? "–"}</Text>
+          <Text style={styles.label}>Planned meals</Text>
+        </View>
       </View>
 
       <Text style={styles.sectionTitle}>My Account</Text>

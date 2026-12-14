@@ -17,6 +17,7 @@ import { recipeApi, favoriteApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
 import RecipeCard from "../components/RecipeCard";
 import useFavorites from "../contexts/favorites-context/useFavorites";
+import AddToMealPlanModal from "../components/AddToMealPlanModal";
 import { getErrorMessage } from "../utils/error.utils";
 import useAuth from "../contexts/auth-context/useAuth";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,6 +34,8 @@ export default function MyRecipesScreen({ navigation, route }) {
   const [myRecipes, setMyRecipes] = useState([]);
   const [favoriteRecipes, setFavoriteRecipes] = useState([]);
   const [activeTab, setActiveTab] = useState(route.params?.tab ?? MY_RECIPES);
+  // Long press on a recipe opens "Add to meal plan"
+  const [planRecipe, setPlanRecipe] = useState(null);
   const { user } = useAuth();
   const { isFavorite, favoritesCount, refreshFavorites } = useFavorites();
 
@@ -215,7 +218,12 @@ export default function MyRecipesScreen({ navigation, route }) {
   const openRecipe = (recipeId) => navigation.navigate("RecipeDetails", { recipeId });
 
 const renderRecipe = ({ item }) => activeTab === FAVORITES ? (
-  <RecipeCard recipe={item} onPress={() => openRecipe(item.id)} horizontal />
+  <RecipeCard
+    recipe={item}
+    onPress={() => openRecipe(item.id)}
+    onLongPress={() => setPlanRecipe(item)}
+    horizontal
+  />
 ) : (
   <SwipeableCard
     recipe={item}
@@ -226,6 +234,7 @@ const renderRecipe = ({ item }) => activeTab === FAVORITES ? (
     }
     onDelete={() => confirmDeleteHandler(item.id)}
     onEdit={() => navigation.navigate("AddRecipe", { recipeId: item.id, isEdit: true })}
+    onLongPress={() => setPlanRecipe(item)}
     horizontal
   />
 );
@@ -234,6 +243,7 @@ const renderRecipe = ({ item }) => activeTab === FAVORITES ? (
 
 
   return (
+    <>
     <FlatList
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 35 }]}
@@ -251,6 +261,13 @@ const renderRecipe = ({ item }) => activeTab === FAVORITES ? (
       showsVerticalScrollIndicator={false}
       ListEmptyComponent={renderEmpty}
     />
+
+    <AddToMealPlanModal
+      visible={!!planRecipe}
+      recipe={planRecipe}
+      onClose={() => setPlanRecipe(null)}
+    />
+    </>
   );
 }
 

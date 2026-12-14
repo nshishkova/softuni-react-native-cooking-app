@@ -9,6 +9,7 @@ import {
   FlatList,
   RefreshControl,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -16,7 +17,11 @@ import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import RecipeCard from '../components/RecipeCard';
 import colors from '../theme/colors';
-import { recipeApi } from '../api';
+import { recipeApi, mealPlanApi } from '../api';
+import useAuth from '../contexts/auth-context/useAuth';
+import AddToMealPlanModal from '../components/AddToMealPlanModal';
+import { MEAL_TYPE_ICONS } from '../constants/mealTypes';
+import { formatLongDate } from '../utils/date.utils';
 import { getErrorMessage } from '../utils/error.utils';
 import { CATEGORIES, CATEGORY_ICONS } from '../constants/categories';
 
@@ -31,14 +36,46 @@ export default function DiscoverScreen({ navigation, route }) {
   const [error, setError] = useState(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(ALL);
+  const { user } = useAuth();
 
-  // Search text or category sent from the Home screen
+  // "Choose a recipe" mode, opened from the Meal Planner: { date, mealType }
+  const [planFor, setPlanFor] = useState(null);
+  const [addingId, setAddingId] = useState(null);
+
+  // Long press on a recipe opens "Add to meal plan"
+  const [planRecipe, setPlanRecipe] = useState(null);
+
+  // Search text, category or meal plan slot sent from another screen
   useEffect(() => {
     if (!route.params) return;
 
     setSearch(route.params.search ?? '');
     setCategory(route.params.category ?? ALL);
+    setPlanFor(route.params.planFor ?? null);
   }, [route.params]);
+
+  // The date comes as "2026-12-15", new Date(year, month, day) keeps it in local time
+  const getPlanDate = () => {
+    const [year, month, day] = planFor.date.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  const addToPlanHandler = async (recipe) => {
+    setAddingId(recipe.id);
+    try {
+      await mealPlanApi.add(user.id, recipe.id, planFor.date, planFor.mealType);
+      Alert.alert(
+        'Added to meal plan',
+        `"${recipe.name}" is planned for ${planFor.mealType.toLowerCase()} on ${formatLongDate(getPlanDate())}.`
+      );
+      setPlanFor(null);
+      navigation.navigate('MealPlanner');
+    } catch (err) {
+      Alert.alert('Could not add to meal plan', getErrorMessage(err));
+    } finally {
+      setAddingId(null);
+    }
+  };
 
   const fetchRecipes = async () => {
     setError(null);
@@ -84,6 +121,19 @@ export default function DiscoverScreen({ navigation, route }) {
   const renderHeader = () => (
     <>
       <ScreenHeader title="Discover" subtitle="FIND YOUR NEXT FAVORITE" />
+
+      {planFor ? (
+        <View style={styles.planBanner}>
+          <Text style={styles.planBannerText}>
+            {MEAL_TYPE_ICONS[planFor.mealType]} Choosing {planFor.mealType.toLowerCase()} for{' '}
+            {formatLongDate(getPlanDate())}
+          </Text>
+          <Pressable onPress={() => setPlanFor(null)} hitSlop={8}>
+            <Text style={styles.planBannerCancel}>Cancel</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       <Text style={styles.heading}>What are you craving?</Text>
 
       <View style={styles.searchBox}>
@@ -131,6 +181,7 @@ export default function DiscoverScreen({ navigation, route }) {
       {!isLoading && !error ? (
         <Text style={styles.resultsText}>
           {filteredRecipes.length} {filteredRecipes.length === 1 ? 'recipe' : 'recipes'}
+          {planFor ? '' : ' · Hold a recipe to add it to your meal plan'}
         </Text>
       ) : null}
     </>
@@ -161,6 +212,7 @@ export default function DiscoverScreen({ navigation, route }) {
   };
 
   return (
+    <>
     <FlatList
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 12 }]}
@@ -171,6 +223,9 @@ export default function DiscoverScreen({ navigation, route }) {
           recipe={item}
           horizontal
           onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })}
+          onLongPress={() => setPlanRecipe(item)}
+          onAdd={planFor ? () => addToPlanHandler(item) : undefined}
+          isAdding={addingId === item.id}
         />
       )}
       ListHeaderComponent={renderHeader()}
@@ -179,6 +234,13 @@ export default function DiscoverScreen({ navigation, route }) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     />
+
+    <AddToMealPlanModal
+      visible={!!planRecipe}
+      recipe={planRecipe}
+      onClose={() => setPlanRecipe(null)}
+    />
+    </>
   );
 }
 
@@ -210,6 +272,20 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.coral, borderColor: colors.coral },
   chipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
   chipTextActive: { color: '#FFFFFF' },
+  planBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    backgroundColor: colors.peachLight,
+    borderWidth: 1,
+    borderColor: colors.coral,
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 16,
+  },
+  planBannerText: { flex: 1, color: colors.text, fontSize: 12, fontWeight: '800' },
+  planBannerCancel: { color: colors.coralDark, fontSize: 12, fontWeight: '800' },
   resultsText: { color: colors.textSecondary, fontSize: 11, marginBottom: 10 },
   stateBox: { alignItems: 'center', paddingVertical: 25, gap: 8 },
   stateText: { color: colors.textSecondary, fontSize: 12, textAlign: 'center' },

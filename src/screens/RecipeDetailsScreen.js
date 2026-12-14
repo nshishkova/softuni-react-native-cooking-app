@@ -18,6 +18,7 @@ import { getImageUri } from "../utils/file.utils";
 import { Ionicons } from "@expo/vector-icons";
 import useFavorites from "../contexts/favorites-context/useFavorites";
 import useAuth from "../contexts/auth-context/useAuth";
+import AddToMealPlanModal from "../components/AddToMealPlanModal";
 import { getRatingSummary, formatRating } from "../utils/rating.utils";
 
 const STARS = [1, 2, 3, 4, 5];
@@ -44,6 +45,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [isPlanOpen, setIsPlanOpen] = useState(false);
 
   useEffect(() => {
     let isActive = true;
@@ -309,15 +311,17 @@ export default function RecipeDetailsScreen({ route, navigation }) {
           </View>
         ))}
 
-{/* TODO: enable when the meal planner is implemented */}
-{/* <Pressable
-  style={styles.addButton}
-  onPress={() => {
-    // Meal Planner
-  }}
->
-  <Text style={styles.addButtonText}>＋ Add to meal plan</Text>
-</Pressable> */}
+        <Pressable style={styles.addButton} onPress={() => setIsPlanOpen(true)}>
+          <Text style={styles.addButtonText}>＋ Add to meal plan</Text>
+        </Pressable>
+
+        <AddToMealPlanModal
+          visible={isPlanOpen}
+          recipe={recipe}
+          onClose={() => setIsPlanOpen(false)}
+          // Go back to the list the recipe was opened from
+          onAdded={() => navigation.goBack()}
+        />
       </View>
     </ScrollView>
   );

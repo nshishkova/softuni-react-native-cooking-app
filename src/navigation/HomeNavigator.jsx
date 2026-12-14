@@ -1,8 +1,8 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
 import DiscoverScreen from "../screens/DiscoverScreen";
-// TODO: enable these tabs when the screens use real data
-// import MealPlannerScreen from "../screens/MealPlannerScreen";
+import MealPlannerScreen from "../screens/MealPlannerScreen";
+// TODO: enable when the shopping list uses real data
 // import ShoppingListScreen from "../screens/ShoppingListScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { MaterialIcons as Icon } from "@expo/vector-icons";
@@ -32,16 +32,16 @@ export default function HomeNavigator() {
                       ),
                     }}
                   />
-                  {/* TODO: enable when the meal planner is implemented */}
-                  {/* <Tab.Screen
+                  <Tab.Screen
                     name="MealPlanner"
                     component={MealPlannerScreen}
                     options={{
+                      title: "Meal Planner",
                       tabBarIcon: ({ color, size }) => (
                         <Icon name="calendar-today" color={color} size={size} />
                       ),
                     }}
-                  /> */}
+                  />
                   {/* TODO: enable when the shopping list is implemented */}
                   {/* <Tab.Screen
                     name="ShoppingList"
