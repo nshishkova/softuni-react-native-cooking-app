@@ -199,7 +199,7 @@ export default function MyRecipesScreen({ navigation, route }) {
         <View style={styles.swipeHint}>
           <Ionicons name="hand-left-outline" size={14} color={colors.coralDark} />
           <Text style={styles.swipeHintText}>
-            Swipe a recipe to the left to edit or delete it
+            Tip: swipe a recipe to the left for quick edit or delete
           </Text>
         </View>
       ) : null}

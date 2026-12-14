@@ -8,7 +8,8 @@ import {
   Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { getErrorMessage } from "../utils/error.utils";
 import { recipeApi, ratingApi } from "../api";
 import { parseLink } from "../utils/list.utils";
@@ -73,6 +74,18 @@ export default function RecipeDetailsScreen({ route, navigation }) {
     };
   }, [recipeId, reloadKey]);
 
+  // Load the recipe again when coming back from the edit screen
+  const hasFocused = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (hasFocused.current) {
+        setReloadKey((prev) => prev + 1);
+      }
+      hasFocused.current = true;
+    }, [])
+  );
+
   if (isLoading) {
     return (
       <View style={[styles.body, { paddingTop: insets.top + 22 }]}>
@@ -135,6 +148,33 @@ export default function RecipeDetailsScreen({ route, navigation }) {
 
   const instructions = parseLink(recipe.instructions);
 
+  const editHandler = () => {
+    navigation.navigate("AddRecipe", { recipeId: recipe.id, isEdit: true });
+  };
+
+  const deleteHandler = () => {
+    Alert.alert(
+      "Delete recipe",
+      `Are you sure you want to delete "${recipe.name}"? This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await recipeApi.remove(recipe.id);
+              navigation.goBack();
+              Alert.alert("Recipe deleted", `"${recipe.name}" was deleted successfully.`);
+            } catch (err) {
+              Alert.alert("Delete failed", getErrorMessage(err));
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ScrollView
       style={styles.screen}
@@ -159,16 +199,15 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         ) : (
           <Text style={styles.coverEmoji}>🥞</Text>
         )}
-        <Pressable
-          style={[styles.coverHeart, { top: insets.top + 8 }]}
-          onPress={() => toggleFavorite(recipe.id)}
-        >
-          <Ionicons
-            name={isFavorite(recipe.id) ? "heart" : "heart-outline"}
-            size={24}
-            color={colors.coralDark}
-          />
-        </Pressable>
+        <View style={[styles.coverActions, { top: insets.top + 8 }]}>
+          <Pressable style={styles.coverButton} onPress={() => toggleFavorite(recipe.id)}>
+            <Ionicons
+              name={isFavorite(recipe.id) ? "heart" : "heart-outline"}
+              size={24}
+              color={colors.coralDark}
+            />
+          </Pressable>
+        </View>
       </View>
       <View style={styles.body}>
         {recipe.category ? (
@@ -179,6 +218,20 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         ) : null}
         <Text style={styles.title}>{recipe?.name}</Text>
         <Text style={styles.description}>{recipe?.description}</Text>
+
+        {/* Only the owner can edit or delete the recipe */}
+        {isOwner ? (
+          <View style={styles.ownerActions}>
+            <Pressable style={styles.ownerButton} onPress={editHandler}>
+              <Ionicons name="create-outline" size={17} color={colors.text} />
+              <Text style={styles.ownerButtonText}>Edit</Text>
+            </Pressable>
+            <Pressable style={[styles.ownerButton, styles.deleteButton]} onPress={deleteHandler}>
+              <Ionicons name="trash-outline" size={17} color={colors.coralDark} />
+              <Text style={[styles.ownerButtonText, styles.deleteButtonText]}>Delete</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <View style={styles.stats}>
           <View style={styles.stat}>
             <Text style={styles.statEmoji}>⏱</Text>
@@ -303,10 +356,30 @@ const styles = StyleSheet.create({
     marginTop: -3,
   },
   coverEmoji: { fontSize: 130 },
-  coverHeart: {
+  ownerActions: { flexDirection: "row", gap: 10, marginTop: 14 },
+  ownerButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  ownerButtonText: { color: colors.text, fontSize: 13, fontWeight: "800" },
+  deleteButton: { borderColor: "#F3C4BB", backgroundColor: colors.pinkSoft },
+  deleteButtonText: { color: colors.coralDark },
+  coverActions: {
     position: "absolute",
     right: 20,
-    top: 48,
+    flexDirection: "row",
+    gap: 10,
+    zIndex: 1,
+  },
+  coverButton: {
     backgroundColor: "#FFFFFF",
     width: 42,
     height: 42,
@@ -314,7 +387,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  heart: { color: colors.coralDark, fontSize: 26 },
   body: {
     padding: 22,
     paddingBottom: 40,

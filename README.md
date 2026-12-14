@@ -60,7 +60,7 @@ Cook small pancakes for 2 minutes on each side until golden.
 - Supabase (database, login and photo storage), used through its REST API with Axios
 - Expo Image Picker (camera and gallery)
 - Expo Secure Store (saving the login on the phone)
-- React Native Gesture Handler and Reanimated (swipe to edit or delete)
+- React Native Gesture Handler and Reanimated (swipe for quick edit or delete)
 - EAS Build (building the APK)
 
 ---
@@ -146,7 +146,7 @@ Foodie is a pocket recipe book for home cooks. You can keep all your recipes in 
 - **Details screens:** **Recipe Details** (opened from Home, Discover or My Recipes) and **My Recipes** (opened from Profile)
 - **Create / Edit / Delete:**
   - Anyone logged in can add a recipe from Home (**Add Your Own Recipe**) or from My Recipes (**Add new recipe**).
-  - Only the owner can edit or delete a recipe. In **My Recipes** you swipe a recipe to the left to see **Edit** and **Delete**.
+  - Only the owner can edit or delete a recipe, with the **Edit** and **Delete** buttons under the title in **Recipe Details**. In **My Recipes** there is also a shortcut: swipe a recipe to the left to see **Edit** and **Delete**.
   - The **Share with community** switch decides who sees the recipe: shared recipes are visible to everyone in Home and Discover, private recipes only in your My Recipes.
 
 ---
@@ -221,7 +221,7 @@ There are **8 screens** in total. Home, Discover, Profile, My Recipes, Recipe De
   - **Home:** the 10 newest shared recipes in a horizontal list
   - **Discover:** all shared recipes, with a search box (searches the recipe names as you type) and category buttons (All, Breakfast, Lunch, Dinner, Dessert, Snacks, Drinks)
   - **My Recipes:** two tabs: **My recipes** (your recipes, shared and private) and **Favorites** (the recipes you saved with the heart), with the count of each
-- **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left to edit or delete it.
+- **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left for a quick edit or delete.
 
 ### Details Screen
 
@@ -264,9 +264,9 @@ The main collection is **recipes**.
 
 Both are implemented.
 
-- **Update (PATCH):** in My Recipes, swipe a recipe to the left and tap **Edit**. The form opens already filled in, so you only change what you need. You can keep the old photo or choose a new one. After saving you see *"Recipe updated"*.
-- **Delete (DELETE):** swipe a recipe to the left and tap **Delete**. The app asks *"Are you sure you want to delete …? This cannot be undone."* After you confirm, you see *"Recipe deleted"*.
-- **How the UI is updated:** after deleting, the recipe is removed from the list straight away. After creating or editing, the lists reload every time their screen is opened again, so the changes show up without restarting the app.
+- **Update (PATCH):** open one of your recipes and tap **Edit** under the title (or swipe it to the left in My Recipes and tap **Edit**). The form opens already filled in, so you only change what you need. You can keep the old photo or choose a new one. After saving you see *"Recipe updated"*.
+- **Delete (DELETE):** open one of your recipes and tap **Delete** under the title (or swipe it to the left in My Recipes and tap **Delete**). The app asks *"Are you sure you want to delete …? This cannot be undone."* After you confirm, you see *"Recipe deleted"*.
+- **How the UI is updated:** after deleting, the recipe is removed from the list straight away. After creating or editing, the lists reload every time their screen is opened again, so the changes show up without restarting the app. Recipe Details also loads the recipe again when you come back from editing it.
 
 ---
 
@@ -330,7 +330,7 @@ Besides normal text fields, the recipe form uses:
 3. They open a recipe and read the ingredients and the steps.
 4. They add their own recipe with a photo taken with the camera and share it with the community.
 5. They add a second recipe and keep it private.
-6. In Profile → My Recipes they swipe a recipe to edit it, then delete an old one.
+6. In Profile → My Recipes they open a recipe and tap **Edit** to change it, then **Delete** an old one.
 7. They close the app. When they open it again the next day, they are still logged in. Later they log out from Profile.
 
 ---
@@ -402,7 +402,7 @@ useEffect(() => {
 }, [recipeId, reloadKey]);
 ```
 
-- **Lists:** `FlatList` with pull-to-refresh (`RefreshControl`), and a swipeable card (`ReanimatedSwipeable`) for edit and delete.
+- **Lists:** `FlatList` with pull-to-refresh (`RefreshControl`), and a swipeable card (`ReanimatedSwipeable`) as a shortcut for edit and delete.
 - **Keyboard and screen edges:** `KeyboardAvoidingView` on the recipe form and the login and register screens, so the keyboard never covers the field you're typing in. `SafeAreaProvider` and safe area insets keep the content away from the notch and the gesture bar, and the status bar is set to dark icons.
 
 ## Data Model
