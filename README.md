@@ -426,7 +426,7 @@ meal_plans id, user_id, recipe_id, planned_date, meal_type, created_at
 `meal_plans` keeps which recipe a user plans to cook on which day and for which meal (Breakfast, Lunch, Dinner or Snack). The **Meal Planner** tab shows them by week, and the **food diary** on Home shows today's meals. There are three ways to plan a meal:
 
 - **Recipe Details → Add to meal plan:** choose the day and the meal. Afterwards the app goes back to the list you came from.
-- **Meal Planner → ＋ Add** next to a meal (for example Lunch): Discover opens in "choose a recipe" mode with a banner on top, and every recipe has a **＋ Add** button that plans it for that day and meal straight away.
+- **Meal Planner → ＋ Add** next to a meal (for example Lunch): Discover opens in "choose a recipe" mode with a banner on top, and every recipe has a round **＋** button that plans it for that day and meal straight away.
 - **Hold a recipe** in Home, Discover or My Recipes: the **Add to meal plan** window opens without opening the recipe.
 
 ## Database Rules (RLS)

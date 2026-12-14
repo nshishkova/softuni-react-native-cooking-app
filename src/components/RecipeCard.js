@@ -84,11 +84,17 @@ return (
         {horizontal && !onAdd && heart}
 
         {onAdd ? (
-          <Pressable style={styles.addButton} onPress={onAdd} disabled={isAdding} hitSlop={6}>
+          <Pressable
+            style={styles.addButton}
+            onPress={onAdd}
+            disabled={isAdding}
+            hitSlop={8}
+            accessibilityLabel="Add to meal plan"
+          >
             {isAdding ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
-              <Text style={styles.addButtonText}>＋ Add</Text>
+              <Ionicons name="add" size={20} color="#FFFFFF" />
             )}
           </Pressable>
         ) : null}
@@ -129,15 +135,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSoft,
   },
   addButton: {
-    minWidth: 62,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.coral,
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    marginRight: 4,
+    marginRight: 6,
   },
-  addButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   horizontal: {
     width: "100%",
     flexDirection: "row",
