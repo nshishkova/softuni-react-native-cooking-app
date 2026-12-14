@@ -13,6 +13,8 @@ import { recipeApi } from "../api";
 import { parseLink } from "../utils/list.utils";
 import colors from "../theme/colors";
 import { getImageUri } from "../utils/file.utils";
+import { Ionicons } from "@expo/vector-icons";
+import useFavorites from "../contexts/favorites-context/useFavorites";
 
 const cleanStep = (step) => {
   const text =
@@ -29,6 +31,7 @@ export default function RecipeDetailsScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
 
   const { recipeId } = route.params;
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const [recipe, setRecipe] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -122,10 +125,16 @@ export default function RecipeDetailsScreen({ route, navigation }) {
         ) : (
           <Text style={styles.coverEmoji}>🥞</Text>
         )}
-        {/* TODO: favorites are not implemented yet */}
-        {/* <View style={[styles.coverHeart, { top: insets.top + 8 }]}>
-          <Text style={styles.heart}>♡</Text>
-        </View> */}
+        <Pressable
+          style={[styles.coverHeart, { top: insets.top + 8 }]}
+          onPress={() => toggleFavorite(recipe.id)}
+        >
+          <Ionicons
+            name={isFavorite(recipe.id) ? "heart" : "heart-outline"}
+            size={24}
+            color={colors.coralDark}
+          />
+        </Pressable>
       </View>
       <View style={styles.body}>
         {recipe.category ? (

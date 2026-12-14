@@ -16,12 +16,14 @@ import useAuth from "../contexts/auth-context/useAuth";
 import colors from "../theme/colors";
 import { recipeApi } from "../api";
 import { getErrorMessage } from "../utils/error.utils";
+import useFavorites from "../contexts/favorites-context/useFavorites";
 
 export default function ProfileScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const { logout, user } = useAuth();
   const [recipesCount, setRecipesCount] = useState(null);
+  const { favoritesCount, refreshFavorites } = useFavorites();
 
   // Refresh the recipes count every time the profile is opened
   useFocusEffect(
@@ -37,7 +39,8 @@ export default function ProfileScreen({ navigation }) {
       };
 
       fetchCount();
-    }, [user?.id])
+      refreshFavorites();
+    }, [user?.id, refreshFavorites])
   );
 
   const menuItems = [
@@ -46,13 +49,16 @@ export default function ProfileScreen({ navigation }) {
       title: "My Recipes",
       subtitle: "Your personal collection",
       screen: "MyRecipes",
+      params: { tab: "mine" },
     },
-    // TODO: enable when favorites are implemented
-    // {
-    //   icon: "heart-outline",
-    //   title: "Favorites",
-    //   subtitle: "Your saved recipes",
-    // },
+    {
+      icon: "heart-outline",
+      title: "Favorites",
+      subtitle: "Your saved recipes",
+      screen: "MyRecipes",
+      params: { tab: "favorites" },
+    },
+    // TODO: enable when settings are implemented
     // {
     //   icon: "settings-outline",
     //   title: "Settings",
@@ -94,13 +100,13 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.label}>Recipes</Text>
         </View>
 
-        {/* TODO: show when favorites and meal plans are implemented */}
-        {/* <View style={styles.stat}>
-          <Text style={styles.number}>{user?.favoritesCount || 0}</Text>
+        <View style={styles.stat}>
+          <Text style={styles.number}>{favoritesCount}</Text>
           <Text style={styles.label}>Favorites</Text>
         </View>
 
-        <View style={styles.stat}>
+        {/* TODO: show when meal plans are implemented */}
+        {/* <View style={styles.stat}>
           <Text style={styles.number}>{user?.mealPlansCount || 0}</Text>
           <Text style={styles.label}>Meal plans</Text>
         </View> */}
@@ -115,7 +121,7 @@ export default function ProfileScreen({ navigation }) {
             style={styles.menuItem}
             onPress={() => {
               if (item.screen) {
-                navigation.navigate(item.screen);
+                navigation.navigate(item.screen, item.params);
               }
             }}
           >

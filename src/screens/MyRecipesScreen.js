@@ -9,31 +9,51 @@ import {
   Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { FlatList } from "react-native-gesture-handler";
 import colors from "../theme/colors";
-import { recipeApi } from "../api";
+import { recipeApi, favoriteApi } from "../api";
 import SwipeableCard from "../components/SwipeableCard";
+import RecipeCard from "../components/RecipeCard";
+import useFavorites from "../contexts/favorites-context/useFavorites";
 import { getErrorMessage } from "../utils/error.utils";
 import useAuth from "../contexts/auth-context/useAuth";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function MyRecipesScreen({ navigation }) {
+const MY_RECIPES = "mine";
+const FAVORITES = "favorites";
+
+export default function MyRecipesScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
 
   const [refreshing, setRefreshing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [myRecipes, setMyRecipes] = useState([]);
+  const [favoriteRecipes, setFavoriteRecipes] = useState([]);
+  const [activeTab, setActiveTab] = useState(route.params?.tab ?? MY_RECIPES);
   const { user } = useAuth();
+  const { isFavorite, favoritesCount, refreshFavorites } = useFavorites();
+
+  // Profile -> Favorites opens this screen on the Favorites tab
+  useEffect(() => {
+    if (route.params?.tab) {
+      setActiveTab(route.params.tab);
+    }
+  }, [route.params?.tab]);
 
   const fetchRecipes = async () => {
     setError(null);
     try {
-      // Only the recipes of the logged in user (shared and private)
-      const data = await recipeApi.getByUser(user.id);
-      setMyRecipes(data);
+      // The user's own recipes (shared and private) and the recipes they saved
+      const [mine, favorites] = await Promise.all([
+        recipeApi.getByUser(user.id),
+        favoriteApi.getAll(user.id),
+      ]);
+      setMyRecipes(mine);
+      setFavoriteRecipes(favorites);
+      refreshFavorites();
     } catch (err) {
       console.error("Failed to fetch recipes:", getErrorMessage(err));
       setError(getErrorMessage(err));
@@ -119,15 +139,12 @@ export default function MyRecipesScreen({ navigation }) {
 
     return (
       <Text style={styles.emptyText}>
-        You haven't added any recipes yet.
+        {activeTab === FAVORITES
+          ? "No favorites yet. Tap the heart on a recipe to save it here."
+          : "You haven't added any recipes yet."}
       </Text>
     );
   };
-
-  // Number of different categories in the user's recipes
-  const categoriesCount = new Set(
-    myRecipes.map((recipe) => recipe.category).filter(Boolean)
-  ).size;
 
   const renderHeader = () => (
     <>
@@ -156,29 +173,29 @@ export default function MyRecipesScreen({ navigation }) {
           <Text style={styles.summaryLabel}>My recipes</Text>
         </View>
 
-        {/* TODO: show when favorites are implemented */}
-        {/* <View style={styles.separator} />
-
-        <View>
-          <Text style={styles.summaryNumber}>08</Text>
-          <Text style={styles.summaryLabel}>Favorites</Text>
-        </View> */}
-
         <View style={styles.separator} />
 
         <View>
-          <Text style={styles.summaryNumber}>{categoriesCount}</Text>
-          <Text style={styles.summaryLabel}>Categories</Text>
+          <Text style={styles.summaryNumber}>{favoritesCount}</Text>
+          <Text style={styles.summaryLabel}>Favorites</Text>
         </View>
+
       </View>
 
       <View style={styles.tabs}>
-        <Text style={styles.activeTab}>My recipes</Text>
-        {/* TODO: show when favorites are implemented */}
-        {/* <Text style={styles.tab}>Favorites</Text> */}
+        <Pressable onPress={() => setActiveTab(MY_RECIPES)}>
+          <Text style={activeTab === MY_RECIPES ? styles.activeTab : styles.tab}>
+            My recipes
+          </Text>
+        </Pressable>
+        <Pressable onPress={() => setActiveTab(FAVORITES)}>
+          <Text style={activeTab === FAVORITES ? styles.activeTab : styles.tab}>
+            Favorites
+          </Text>
+        </Pressable>
       </View>
 
-      {myRecipes.length > 0 ? (
+      {activeTab === MY_RECIPES && myRecipes.length > 0 ? (
         <View style={styles.swipeHint}>
           <Ionicons name="hand-left-outline" size={14} color={colors.coralDark} />
           <Text style={styles.swipeHintText}>
@@ -192,7 +209,14 @@ export default function MyRecipesScreen({ navigation }) {
 
 
 
-const renderRecipe = ({ item }) => (
+  // Unsaved recipes disappear from the list straight away
+  const visibleFavorites = favoriteRecipes.filter((recipe) => isFavorite(recipe.id));
+
+  const openRecipe = (recipeId) => navigation.navigate("RecipeDetails", { recipeId });
+
+const renderRecipe = ({ item }) => activeTab === FAVORITES ? (
+  <RecipeCard recipe={item} onPress={() => openRecipe(item.id)} horizontal />
+) : (
   <SwipeableCard
     recipe={item}
     onPress={() =>
@@ -213,7 +237,7 @@ const renderRecipe = ({ item }) => (
     <FlatList
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 35 }]}
-      data={myRecipes}
+      data={isLoading || error ? [] : activeTab === FAVORITES ? visibleFavorites : myRecipes}
       renderItem={renderRecipe}
       keyExtractor={(item) => String(item.id)}
       refreshControl={
@@ -306,6 +330,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
     paddingBottom: 11,
+    marginRight: 25,
   },
 
   addButton: {

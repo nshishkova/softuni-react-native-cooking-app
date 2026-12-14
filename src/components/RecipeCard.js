@@ -1,8 +1,9 @@
-import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import colors from "../theme/colors";
 import { getImageUri } from "../utils/file.utils";
 import Animated from "react-native-reanimated";
+import useFavorites from "../contexts/favorites-context/useFavorites";
 
 export default function RecipeCard({
   recipe,
@@ -11,8 +12,25 @@ export default function RecipeCard({
   style,
 }) {
 
+  const { isFavorite, toggleFavorite } = useFavorites();
+
   if (!recipe) return null;
 
+  const favorite = isFavorite(recipe.id);
+
+  const heart = (
+    <Pressable
+      style={[styles.favorite, horizontal && styles.favoriteInline]}
+      onPress={() => toggleFavorite(recipe.id)}
+      hitSlop={8}
+    >
+      <Ionicons
+        name={favorite ? "heart" : "heart-outline"}
+        size={17}
+        color={favorite ? colors.coralDark : colors.text}
+      />
+    </Pressable>
+  );
 
 return (
   <Animated.View style={style}>
@@ -28,12 +46,7 @@ return (
             style={[styles.image, horizontal && styles.horizontalImage]}
           />
 
-          {/* TODO: favorites are not implemented yet */}
-          {/* {!horizontal && (
-            <View style={styles.favorite}>
-              <Ionicons name="heart-outline" size={17} color={colors.text} />
-            </View>
-          )} */}
+          {!horizontal && heart}
         </View>
 
         <View style={styles.info}>
@@ -56,6 +69,8 @@ return (
             {/* <Text style={styles.rating}>★ {recipe.rating}</Text> */}
           </View>
         </View>
+
+        {horizontal && heart}
       </View>
     </TouchableOpacity>
   </Animated.View>
@@ -84,6 +99,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFFE8",
     alignItems: "center",
     justifyContent: "center",
+  },
+  favoriteInline: {
+    position: "relative",
+    top: 0,
+    right: 0,
+    marginRight: 6,
+    backgroundColor: colors.surfaceSoft,
   },
   horizontal: {
     width: "100%",

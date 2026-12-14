@@ -220,7 +220,7 @@ There are **8 screens** in total. Home, Discover, Profile, My Recipes, Recipe De
 - **What's shown:** recipe cards with a photo, category, name and prep time.
   - **Home:** the 10 newest shared recipes in a horizontal list
   - **Discover:** all shared recipes, with a search box (searches the recipe names as you type) and category buttons (All, Breakfast, Lunch, Dinner, Dessert, Snacks, Drinks)
-  - **My Recipes:** only your recipes, shared and private, with the total count and number of categories
+  - **My Recipes:** two tabs: **My recipes** (your recipes, shared and private) and **Favorites** (the recipes you saved with the heart), with the count of each
 - **How you interact with it:** tap a card to open the recipe. Pull down to refresh the list (Discover and My Recipes). In My Recipes, swipe a card to the left to edit or delete it.
 
 ### Details Screen
@@ -410,9 +410,12 @@ useEffect(() => {
 ```text
 recipes   id, created_at, name, description, category, prep_time, servings,
           ingredients (json list), instructions, image_url, is_shared, user_id
+favorites user_id, recipe_id, created_at
 ```
 
 `user_id` links each recipe to the person who created it (`auth.users`). If a user is deleted, their recipes are deleted too.
+
+`favorites` saves which recipes each user marked with a heart. A user can save a recipe only once, and when a recipe or a user is deleted, its favorites are deleted too.
 
 ## Database Rules (RLS)
 
@@ -422,6 +425,7 @@ recipes   id, created_at, name, description, category, prep_time, servings,
 | Create | Logged-in users, only with their own `user_id` |
 | Edit / Delete | Only the owner of the recipe |
 | Upload photo | Logged-in users, into the `recipes` bucket |
+| Favorites (read, add, remove) | Only the user who saved them |
 
 <details>
 <summary>SQL for the rules</summary>
@@ -449,6 +453,27 @@ using (user_id = auth.uid());
 create policy "Authenticated users can upload recipe photos"
 on storage.objects for insert to authenticated
 with check (bucket_id = 'recipes');
+
+create table public.favorites (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  recipe_id uuid not null references public.recipes(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, recipe_id)
+);
+
+alter table public.favorites enable row level security;
+
+create policy "Users can read own favorites"
+on public.favorites for select to authenticated
+using (user_id = auth.uid());
+
+create policy "Users can add own favorites"
+on public.favorites for insert to authenticated
+with check (user_id = auth.uid());
+
+create policy "Users can remove own favorites"
+on public.favorites for delete to authenticated
+using (user_id = auth.uid());
 ```
 
 </details>
@@ -459,7 +484,6 @@ with check (bucket_id = 'recipes');
 
 These are started in the code (marked with `TODO`) and I want to finish them after the exam:
 
-- Favorite recipes
 - Meal planner and shopping list
 - Recipe ratings
 - Forgot password and login with Google / Apple
