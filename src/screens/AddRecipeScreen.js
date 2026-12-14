@@ -23,6 +23,7 @@ import { parseLink } from "../utils/list.utils";
 import { validateRecipe, hasErrors } from "../utils/validation.utils";
 import useAuth from "../contexts/auth-context/useAuth";
 import { CATEGORIES } from "../constants/categories";
+import { Ionicons } from "@expo/vector-icons";
 
 // Reusable form input
 function Field({
@@ -142,6 +143,32 @@ export default function AddRecipeScreen({ navigation, route }) {
       ...prevValues,
       ingredients: prevValues.ingredients.filter((_, i) => i !== index),
     }));
+    setEditingIndex(null);
+  };
+
+  // Edit ingredient: the ingredient turns into a text field
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editingText, setEditingText] = useState("");
+
+  const handleStartEditIngredient = (index) => {
+    setEditingIndex(index);
+    setEditingText(values.ingredients[index]);
+  };
+
+  const handleSaveIngredient = () => {
+    const ingredient = editingText.trim();
+
+    // An empty ingredient keeps its old text, use ✕ to delete it
+    if (ingredient) {
+      setValues((prevValues) => ({
+        ...prevValues,
+        ingredients: prevValues.ingredients.map((item, i) =>
+          i === editingIndex ? ingredient : item
+        ),
+      }));
+    }
+
+    setEditingIndex(null);
   };
 
   // Save recipe
@@ -347,15 +374,44 @@ export default function AddRecipeScreen({ navigation, route }) {
           <Text style={styles.addLineText}>＋ Add another ingredient</Text>
         </Pressable>
 
-        {values.ingredients.map((ingredient, index) => (
-          <View key={index} style={styles.ingredientItem}>
-            <Text style={styles.ingredientText}>{ingredient}</Text>
+        {values.ingredients.map((ingredient, index) =>
+          index === editingIndex ? (
+            <View key={index} style={[styles.ingredientItem, styles.ingredientEditing]}>
+              <TextInput
+                style={styles.ingredientInput}
+                value={editingText}
+                onChangeText={setEditingText}
+                onSubmitEditing={handleSaveIngredient}
+                returnKeyType="done"
+                autoFocus
+              />
 
-            <Pressable onPress={() => handleRemoveIngredient(index)}>
-              <Text style={styles.removeIngredient}>✕</Text>
-            </Pressable>
-          </View>
-        ))}
+              <View style={styles.ingredientActions}>
+                <Pressable onPress={handleSaveIngredient} hitSlop={6}>
+                  <Ionicons name="checkmark" size={19} color="#008800" />
+                </Pressable>
+                <Pressable onPress={() => setEditingIndex(null)} hitSlop={6}>
+                  <Ionicons name="close" size={19} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <View key={index} style={styles.ingredientItem}>
+              <Pressable style={styles.ingredientTextWrap} onPress={() => handleStartEditIngredient(index)}>
+                <Text style={styles.ingredientText}>{ingredient}</Text>
+              </Pressable>
+
+              <View style={styles.ingredientActions}>
+                <Pressable onPress={() => handleStartEditIngredient(index)} hitSlop={6}>
+                  <Ionicons name="pencil-outline" size={16} color={colors.textSecondary} />
+                </Pressable>
+                <Pressable onPress={() => handleRemoveIngredient(index)} hitSlop={6}>
+                  <Text style={styles.removeIngredient}>✕</Text>
+                </Pressable>
+              </View>
+            </View>
+          )
+        )}
 
         <Field
           label="Cooking instructions"
@@ -537,9 +593,20 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
 
+  ingredientEditing: { borderColor: colors.coral },
+
+  ingredientTextWrap: { flex: 1 },
+
   ingredientText: {
     color: colors.text,
     fontSize: 12,
+  },
+
+  ingredientActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginLeft: 10,
   },
 
   removeIngredient: {
