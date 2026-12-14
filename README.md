@@ -142,7 +142,7 @@ Foodie is a pocket recipe book for home cooks. You can keep all your recipes in 
 
 ### Authenticated User
 
-- **Main sections (tabs):** **Home**, **Discover**, **Meal Planner** and **Profile**
+- **Main sections (tabs):** **Home**, **Discover**, **Meal Planner**, **Shopping** and **Profile**
 - **Details screens:** **Recipe Details** (opened from Home, Discover or My Recipes) and **My Recipes** (opened from Profile)
 - **Create / Edit / Delete:**
   - Anyone logged in can add a recipe from Home (**Add Your Own Recipe**) or from My Recipes (**Add new recipe**).
@@ -182,13 +182,14 @@ The protected screens are not registered at all when nobody is logged in, so the
 
 ### Main Navigation
 
-The main part of the app is a **Bottom Tab Navigator** with 4 tabs:
+The main part of the app is a **Bottom Tab Navigator** with 5 tabs:
 
 | Tab | What it shows |
 |---|---|
 | **Home** | Greeting, search, a button to add a recipe, categories, the latest shared recipes and the food diary (today's planned meals) |
 | **Discover** | All shared recipes with search and category filter |
 | **Meal Planner** | A week calendar with the meals you planned for each day |
+| **Shopping** | Your shopping list: add items, tick what you bought, clear bought items |
 | **Profile** | Your name, email, number of recipes, favorites and planned meals, My Recipes, Favorites and Log Out |
 
 ### Nested Navigation
@@ -205,13 +206,14 @@ RootNavigator (Stack)
     │   ├── Home
     │   ├── Discover
     │   ├── Meal Planner
+    │   ├── Shopping List
     │   └── Profile
     ├── My Recipes
     ├── Recipe Details
     └── Add / Edit Recipe
 ```
 
-There are **9 screens** in total. Home, Discover, Meal Planner, Profile, My Recipes, Recipe Details and Add / Edit Recipe are dynamic: they load their data from Supabase.
+There are **10 screens** in total. Home, Discover, Meal Planner, Shopping List, Profile, My Recipes, Recipe Details and Add / Edit Recipe are dynamic: they load their data from Supabase.
 
 ---
 
@@ -415,6 +417,7 @@ recipes   id, created_at, name, description, category, prep_time, servings,
 favorites user_id, recipe_id, created_at
 ratings   user_id, recipe_id, stars (1-5), created_at
 meal_plans id, user_id, recipe_id, planned_date, meal_type, created_at
+shopping_items id, user_id, name, is_checked, recipe_id (optional), created_at
 ```
 
 `user_id` links each recipe to the person who created it (`auth.users`). If a user is deleted, their recipes are deleted too.
@@ -429,6 +432,8 @@ meal_plans id, user_id, recipe_id, planned_date, meal_type, created_at
 - **Meal Planner → ＋ Add** next to a meal (for example Lunch): Discover opens in "choose a recipe" mode with a banner on top, and every recipe has a round **＋** button that plans it for that day and meal straight away.
 - **Hold a recipe** in Home, Discover or My Recipes: the **Add to meal plan** window opens without opening the recipe.
 
+`shopping_items` is the user's shopping list. You can add items by hand, or tap **🛒 Add this week's ingredients** in the Meal Planner: the ingredients of all recipes planned for that week are added, and the ones already on the list (and not bought yet) are skipped. `recipe_id` remembers which recipe an ingredient came from, so the list is grouped as **My items**, **From Chicken Caesar Salad** and so on.
+
 ## Database Rules (RLS)
 
 | Action | Who can do it |
@@ -441,6 +446,7 @@ meal_plans id, user_id, recipe_id, planned_date, meal_type, created_at
 | Read ratings | Logged-in users, for the recipes they can see |
 | Rate, change or remove a rating | Only the user who gave it, and never on their own recipe |
 | Meal plans (read, add, remove) | Only the user who planned them, and only with recipes they can see |
+| Shopping list (read, add, tick, remove) | Only the user who owns the list |
 
 <details>
 <summary>SQL for the rules</summary>
@@ -550,6 +556,36 @@ with check (
 create policy "Users can remove own meal plans"
 on public.meal_plans for delete to authenticated
 using (user_id = auth.uid());
+
+create table public.shopping_items (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null check (char_length(trim(name)) between 1 and 200),
+  is_checked boolean not null default false,
+  recipe_id uuid references public.recipes(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index shopping_items_user_idx on public.shopping_items (user_id);
+
+alter table public.shopping_items enable row level security;
+
+create policy "Users can read own shopping list"
+on public.shopping_items for select to authenticated
+using (user_id = auth.uid());
+
+create policy "Users can add to own shopping list"
+on public.shopping_items for insert to authenticated
+with check (user_id = auth.uid());
+
+create policy "Users can update own shopping list"
+on public.shopping_items for update to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
+
+create policy "Users can remove from own shopping list"
+on public.shopping_items for delete to authenticated
+using (user_id = auth.uid());
 ```
 
 </details>
@@ -558,10 +594,12 @@ using (user_id = auth.uid());
 
 # Planned Features
 
-These are started in the code (marked with `TODO`) and I want to finish them after the exam:
+These are next on my list:
 
-- Shopping list
-- Forgot password and login with Google / Apple
+- Reminders for planned meals (the notifications bell)
+- Settings: change your name and password
+- The app in Bulgarian and English
+- Forgot password and login with Google / Apple (started in the code, marked with `TODO`)
 
 ---
 

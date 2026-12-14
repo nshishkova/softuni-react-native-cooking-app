@@ -2,8 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
 import DiscoverScreen from "../screens/DiscoverScreen";
 import MealPlannerScreen from "../screens/MealPlannerScreen";
-// TODO: enable when the shopping list uses real data
-// import ShoppingListScreen from "../screens/ShoppingListScreen";
+import ShoppingListScreen from "../screens/ShoppingListScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { MaterialIcons as Icon } from "@expo/vector-icons";
 
@@ -42,16 +41,16 @@ export default function HomeNavigator() {
                       ),
                     }}
                   />
-                  {/* TODO: enable when the shopping list is implemented */}
-                  {/* <Tab.Screen
+                  <Tab.Screen
                     name="ShoppingList"
                     component={ShoppingListScreen}
                     options={{
+                      title: "Shopping",
                       tabBarIcon: ({ color, size }) => (
                         <Icon name="shopping-cart" color={color} size={size} />
                       ),
                     }}
-                  /> */}
+                  />
                   <Tab.Screen
                     name="Profile"
                     component={ProfileScreen}

@@ -16,7 +16,8 @@ import { Ionicons } from '@expo/vector-icons';
 import ScreenHeader from '../components/ScreenHeader';
 import SectionHeader from '../components/SectionHeader';
 import colors from '../theme/colors';
-import { mealPlanApi } from '../api';
+import { mealPlanApi, shoppingListApi } from '../api';
+import { getMissingIngredients } from '../utils/shopping.utils';
 import useAuth from '../contexts/auth-context/useAuth';
 import { getErrorMessage } from '../utils/error.utils';
 import { getImageUri } from '../utils/file.utils';
@@ -42,6 +43,7 @@ export default function MealPlannerScreen({ navigation }) {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [isAddingToList, setIsAddingToList] = useState(false);
 
   const weekDays = getWeekDays(weekStart);
 
@@ -115,6 +117,34 @@ export default function MealPlannerScreen({ navigation }) {
         },
       ]
     );
+  };
+
+  // Put the ingredients of every meal planned this week on the shopping list
+  const addWeekToListHandler = async () => {
+    setIsAddingToList(true);
+    try {
+      const currentItems = await shoppingListApi.getAll(user.id);
+      const missing = getMissingIngredients(meals, currentItems);
+
+      if (!missing.length) {
+        Alert.alert('Shopping list', 'All ingredients of this week are already on your list.');
+        return;
+      }
+
+      await shoppingListApi.addMany(user.id, missing);
+      Alert.alert(
+        'Added to shopping list',
+        `${missing.length} ${missing.length === 1 ? 'ingredient was' : 'ingredients were'} added to your list.`,
+        [
+          { text: 'OK' },
+          { text: 'Open list', onPress: () => navigation.navigate('ShoppingList') },
+        ]
+      );
+    } catch (err) {
+      Alert.alert('Could not update shopping list', getErrorMessage(err));
+    } finally {
+      setIsAddingToList(false);
+    }
   };
 
   const selectedKey = toDateKey(selectedDate);
@@ -265,6 +295,20 @@ export default function MealPlannerScreen({ navigation }) {
         </View>
       </View>
 
+      {!isLoading && !error && meals.length > 0 ? (
+        <Pressable
+          style={styles.listButton}
+          onPress={addWeekToListHandler}
+          disabled={isAddingToList}
+        >
+          {isAddingToList ? (
+            <ActivityIndicator size="small" color={colors.coralDark} />
+          ) : (
+            <Text style={styles.listButtonText}>🛒  Add this week's ingredients to the shopping list</Text>
+          )}
+        </Pressable>
+      ) : null}
+
       <SectionHeader title={isToday(selectedDate) ? "Today's meals" : formatLongDate(selectedDate)} />
       {renderMeals()}
     </ScrollView>
@@ -288,6 +332,18 @@ const styles = StyleSheet.create({
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 5, backgroundColor: 'transparent' },
   dotVisible: { backgroundColor: colors.coral },
   dotActive: { backgroundColor: '#FFFFFF' },
+  listButton: {
+    alignItems: 'center',
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: colors.coral,
+    backgroundColor: colors.surface,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    marginTop: -10,
+    marginBottom: 22,
+  },
+  listButtonText: { color: colors.coralDark, fontSize: 12, fontWeight: '800' },
   dayHint: { color: colors.textSecondary, fontSize: 11, marginTop: -4, marginBottom: 12 },
   mealSection: { borderRadius: 19, padding: 12, marginBottom: 12 },
   mealSectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
